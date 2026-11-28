@@ -1,20 +1,5 @@
 [
   {
-    "startTimestamp": 1795895100,
-    "startIso": "2026-11-28T19:45:00+00:00",
-    "home_team": "Inter",
-    "away_team": "Genoa",
-    "home_logo": "logos/team_2697.png",
-    "away_logo": "logos/team_2713.png",
-    "competizione": "Serie A",
-    "destinazione": {
-      "tipo": "sito",
-      "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
-      "messaggio": ""
-    }
-  },
-  {
     "startTimestamp": 1796155200,
     "startIso": "2026-12-01T20:00:00+00:00",
     "home_team": "Inter",
@@ -441,6 +426,21 @@
     "away_team": "Lazio",
     "home_logo": "logos/team_2697.png",
     "away_logo": "logos/team_2699.png",
+    "competizione": "Serie A",
+    "destinazione": {
+      "tipo": "sito",
+      "servizio": "DAZN",
+      "url": "https://tuo-sito.example/serie-a",
+      "messaggio": ""
+    }
+  },
+  {
+    "startTimestamp": 1811682000,
+    "startIso": "2027-05-30T13:00:00+00:00",
+    "home_team": "Sassuolo",
+    "away_team": "Inter",
+    "home_logo": "logos/team_2793.png",
+    "away_logo": "logos/team_2697.png",
     "competizione": "Serie A",
     "destinazione": {
       "tipo": "sito",

@@ -1311,16 +1311,7 @@
     "startTimestamp": 1792958400,
     "startIso": "2026-10-25T20:00:00+00:00",
     "durata": 7200,
-    "risultatiFerrari": [
-      {
-        "pilota": "Charles Leclerc",
-        "posizione": "2"
-      },
-      {
-        "pilota": "Lewis Hamilton",
-        "posizione": "4"
-      }
-    ],
+    "risultatiFerrari": [],
     "destinazione": {
       "tipo": "sito",
       "servizio": "Sky Sport F1",
@@ -1369,7 +1360,16 @@
     "startTimestamp": 1793563200,
     "startIso": "2026-11-01T20:00:00+00:00",
     "durata": 7200,
-    "risultatiFerrari": [],
+    "risultatiFerrari": [
+      {
+        "pilota": "Lewis Hamilton",
+        "posizione": "2"
+      },
+      {
+        "pilota": "Charles Leclerc",
+        "posizione": "4"
+      }
+    ],
     "destinazione": {
       "tipo": "sito",
       "servizio": "Sky Sport F1",
@@ -1505,7 +1505,16 @@
     "startTimestamp": 1795888800,
     "startIso": "2026-11-28T18:00:00+00:00",
     "durata": 5400,
-    "risultatiFerrari": [],
+    "risultatiFerrari": [
+      {
+        "pilota": "Charles Leclerc",
+        "posizione": "7"
+      },
+      {
+        "pilota": "Lewis Hamilton",
+        "posizione": "9"
+      }
+    ],
     "destinazione": {
       "tipo": "sito",
       "servizio": "Sky Sport F1",

@@ -1,20 +1,5 @@
 [
   {
-    "startTimestamp": 1796155200,
-    "startIso": "2026-12-01T20:00:00+00:00",
-    "home_team": "Inter",
-    "away_team": "Genoa",
-    "home_logo": "logos/team_2697.png",
-    "away_logo": "logos/team_2713.png",
-    "competizione": "Coppa Italia",
-    "destinazione": {
-      "tipo": "tv",
-      "servizio": "Mediaset",
-      "url": "",
-      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
-    }
-  },
-  {
     "startTimestamp": 1796490000,
     "startIso": "2026-12-05T17:00:00+00:00",
     "home_team": "Frosinone",

@@ -1563,7 +1563,16 @@
     "startTimestamp": 1796479200,
     "startIso": "2026-12-05T14:00:00+00:00",
     "durata": 5400,
-    "risultatiFerrari": [],
+    "risultatiFerrari": [
+      {
+        "pilota": "Lewis Hamilton",
+        "posizione": "6"
+      },
+      {
+        "pilota": "Charles Leclerc",
+        "posizione": "8"
+      }
+    ],
     "destinazione": {
       "tipo": "sito",
       "servizio": "Sky Sport F1",

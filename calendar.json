@@ -1,20 +1,5 @@
 [
   {
-    "startTimestamp": 1796846400,
-    "startIso": "2026-12-09T20:00:00+00:00",
-    "home_team": "Borussia Dortmund",
-    "away_team": "Inter",
-    "home_logo": "logos/team_2673.png",
-    "away_logo": "logos/team_2697.png",
-    "competizione": "UEFA Champions League",
-    "destinazione": {
-      "tipo": "esterno",
-      "servizio": "Prime Video",
-      "url": "",
-      "messaggio": "Esclusiva Prime Video: non sarà trasmessa sul nostro sito"
-    }
-  },
-  {
     "startTimestamp": 1797170400,
     "startIso": "2026-12-13T14:00:00+00:00",
     "home_team": "Inter",

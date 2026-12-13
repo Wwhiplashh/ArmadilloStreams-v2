@@ -1,20 +1,5 @@
 [
   {
-    "startTimestamp": 1797170400,
-    "startIso": "2026-12-13T14:00:00+00:00",
-    "home_team": "Inter",
-    "away_team": "Torino",
-    "home_logo": "logos/team_2697.png",
-    "away_logo": "logos/team_2696.png",
-    "competizione": "Serie A",
-    "destinazione": {
-      "tipo": "sito",
-      "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
-      "messaggio": ""
-    }
-  },
-  {
     "startTimestamp": 1797623100,
     "startIso": "2026-12-18T19:45:00+00:00",
     "home_team": "Lecce",

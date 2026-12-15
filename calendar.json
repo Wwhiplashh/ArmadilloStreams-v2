@@ -105,8 +105,8 @@
     }
   },
   {
-    "startTimestamp": 1800795600,
-    "startIso": "2027-01-24T13:00:00+00:00",
+    "startTimestamp": 1800723600,
+    "startIso": "2027-01-23T17:00:00+00:00",
     "home_team": "Inter",
     "away_team": "Venezia",
     "home_logo": "logos/team_2697.png",

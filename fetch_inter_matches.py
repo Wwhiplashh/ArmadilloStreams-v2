@@ -14,7 +14,7 @@ URL_INTER = "https://tuo-sito.example/inter"
 
 # Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
 # Con 1 richiesta al giorno, 1 pagina basta; il tetto a 2 è una sicurezza.
-MAX_PAGES = 2
+MAX_PAGES = 1
 
 # --- Cartella dei loghi scaricati ---
 LOGOS_DIR = "logos"

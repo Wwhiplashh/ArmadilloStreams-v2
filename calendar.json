@@ -1,5 +1,6 @@
 [
   {
+    "event_id": 16285135,
     "startTimestamp": 1797623100,
     "startIso": "2026-12-18T19:45:00+00:00",
     "home_team": "Lecce",
@@ -10,11 +11,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 17267085,
     "startTimestamp": 1797969600,
     "startIso": "2026-12-22T20:00:00+00:00",
     "home_team": "Inter",
@@ -30,6 +32,7 @@
     }
   },
   {
+    "event_id": 16285142,
     "startTimestamp": 1798975800,
     "startIso": "2027-01-03T11:30:00+00:00",
     "home_team": "Inter",
@@ -40,11 +43,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285160,
     "startTimestamp": 1799264700,
     "startIso": "2027-01-06T19:45:00+00:00",
     "home_team": "Lazio",
@@ -55,11 +59,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285159,
     "startTimestamp": 1799610300,
     "startIso": "2027-01-10T19:45:00+00:00",
     "home_team": "Inter",
@@ -70,11 +75,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285229,
     "startTimestamp": 1800034200,
     "startIso": "2027-01-15T17:30:00+00:00",
     "home_team": "Parma",
@@ -85,11 +91,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16938776,
     "startTimestamp": 1800388800,
     "startIso": "2027-01-19T20:00:00+00:00",
     "home_team": "Inter",
@@ -100,11 +107,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "Sky",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/champions",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285180,
     "startTimestamp": 1800723600,
     "startIso": "2027-01-23T17:00:00+00:00",
     "home_team": "Inter",
@@ -115,11 +123,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16939038,
     "startTimestamp": 1801080000,
     "startIso": "2027-01-27T20:00:00+00:00",
     "home_team": "ŠK Slovan Bratislava",
@@ -135,6 +144,7 @@
     }
   },
   {
+    "event_id": 16283209,
     "startTimestamp": 1801400400,
     "startIso": "2027-01-31T13:00:00+00:00",
     "home_team": "SSC Napoli",
@@ -145,11 +155,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 17380828,
     "startTimestamp": 1801659600,
     "startIso": "2027-02-03T13:00:00+00:00",
     "home_team": "Inter",
@@ -165,6 +176,7 @@
     }
   },
   {
+    "event_id": 16283213,
     "startTimestamp": 1802005200,
     "startIso": "2027-02-07T13:00:00+00:00",
     "home_team": "Inter",
@@ -175,11 +187,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283224,
     "startTimestamp": 1802610000,
     "startIso": "2027-02-14T13:00:00+00:00",
     "home_team": "Inter",
@@ -190,11 +203,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285196,
     "startTimestamp": 1803214800,
     "startIso": "2027-02-21T13:00:00+00:00",
     "home_team": "Fiorentina",
@@ -205,11 +219,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285212,
     "startTimestamp": 1803819600,
     "startIso": "2027-02-28T13:00:00+00:00",
     "home_team": "Inter",
@@ -220,11 +235,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285225,
     "startTimestamp": 1804424400,
     "startIso": "2027-03-07T13:00:00+00:00",
     "home_team": "Udinese",
@@ -235,11 +251,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283230,
     "startTimestamp": 1805029200,
     "startIso": "2027-03-14T13:00:00+00:00",
     "home_team": "Torino",
@@ -250,11 +267,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283233,
     "startTimestamp": 1805634000,
     "startIso": "2027-03-21T13:00:00+00:00",
     "home_team": "Inter",
@@ -265,11 +283,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283255,
     "startTimestamp": 1806843600,
     "startIso": "2027-04-04T13:00:00+00:00",
     "home_team": "Genoa",
@@ -280,11 +299,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283253,
     "startTimestamp": 1807448400,
     "startIso": "2027-04-11T13:00:00+00:00",
     "home_team": "Inter",
@@ -295,11 +315,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283270,
     "startTimestamp": 1808053200,
     "startIso": "2027-04-18T13:00:00+00:00",
     "home_team": "Monza",
@@ -310,11 +331,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283283,
     "startTimestamp": 1808658000,
     "startIso": "2027-04-25T13:00:00+00:00",
     "home_team": "Inter",
@@ -325,11 +347,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16283282,
     "startTimestamp": 1809262800,
     "startIso": "2027-05-02T13:00:00+00:00",
     "home_team": "Como",
@@ -340,11 +363,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285243,
     "startTimestamp": 1809867600,
     "startIso": "2027-05-09T13:00:00+00:00",
     "home_team": "Inter",
@@ -355,11 +379,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285254,
     "startTimestamp": 1810472400,
     "startIso": "2027-05-16T13:00:00+00:00",
     "home_team": "Juventus",
@@ -370,11 +395,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285266,
     "startTimestamp": 1811077200,
     "startIso": "2027-05-23T13:00:00+00:00",
     "home_team": "Inter",
@@ -385,11 +411,12 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   },
   {
+    "event_id": 16285284,
     "startTimestamp": 1811682000,
     "startIso": "2027-05-30T13:00:00+00:00",
     "home_team": "Sassuolo",
@@ -400,7 +427,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/inter",
+      "url": "https://tuo-sito.example/serie-a",
       "messaggio": ""
     }
   }

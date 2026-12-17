@@ -8,12 +8,12 @@ RAPIDAPI_HOST = "sportapi7.p.rapidapi.com"
 INTER_TEAM_ID = 2697
 
 # --- CONFIGURAZIONE: URL DEL TUO SITO ---
-# ⚠️ SOSTITUISCI con l'URL reale del tuo sito di streaming.
-# Un unico URL per tutte le partite dell'Inter (qualsiasi competizione).
+# ⚠️ SOSTITUISCI con l'URL reale della pagina del tuo sito che trasmette
+# le partite dell'Inter (Serie A, Champions su Sky, Europa/Conference).
 URL_INTER = "https://tuo-sito.example/inter"
 
 # Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
-# Con 1 richiesta al giorno, 1 pagina basta; il tetto a 2 è una sicurezza.
+# Con 1 richiesta al giorno, 1 pagina basta.
 MAX_PAGES = 1
 
 # --- Cartella dei loghi scaricati ---
@@ -22,30 +22,60 @@ os.makedirs(LOGOS_DIR, exist_ok=True)
 
 
 def determina_destinazione(competizione, data_dt):
-    """Restituisce sempre tipo='sito' con l'URL del nostro sito.
-    'servizio' è solo informativo: indica la piattaforma ufficiale
-    dove la partita viene trasmessa in Italia.
+    """Restituisce tipo/url/messaggio per il redirect e 'servizio' informativo.
+    - Serie A: DAZN (tutte le partite) -> tipo 'sito'
+    - Champions: Sky (185/203) -> tipo 'sito'; Amazon Prime Video (18 partite,
+      la migliore del mercoledì) -> tipo 'esterno' (avviso, nessun redirect)
+    - Coppa Italia / Supercoppa: Mediaset -> tipo 'tv' (avviso, nessun redirect)
+    - Europa/Conference: Sky/NOW -> tipo 'sito'
     """
     comp = competizione.lower()
 
     if "serie a" in comp:
-        servizio = "DAZN"
-    elif "champions league" in comp:
-        # Sky/Now trasmette la maggior parte delle partite;
-        # il mercoledì alcune sono in esclusiva Prime Video.
-        servizio = "Prime Video" if data_dt.weekday() == 2 else "Sky/Now"
-    elif "coppa italia" in comp or "supercoppa" in comp or "super cup" in comp:
-        servizio = "Mediaset"
-    elif "europa league" in comp or "conference league" in comp:
-        servizio = "Sky/Now"
-    else:
-        servizio = "Piattaforma ufficiale"
+        return {
+            "tipo": "sito",
+            "servizio": "DAZN",
+            "url": URL_INTER,
+            "messaggio": "",
+        }
 
+    if "champions league" in comp:
+        if data_dt.weekday() == 2:  # mercoledì
+            return {
+                "tipo": "esterno",
+                "servizio": "Amazon Prime Video",
+                "url": "",
+                "messaggio": "Esclusiva Prime Video: non sarà trasmessa sul nostro sito",
+            }
+        return {
+            "tipo": "sito",
+            "servizio": "Sky",
+            "url": URL_INTER,
+            "messaggio": "",
+        }
+
+    if "coppa italia" in comp or "supercoppa" in comp or "super cup" in comp:
+        return {
+            "tipo": "tv",
+            "servizio": "Mediaset",
+            "url": "",
+            "messaggio": "In chiaro su Mediaset: potrai guardarla in TV",
+        }
+
+    if "europa league" in comp or "conference league" in comp:
+        return {
+            "tipo": "sito",
+            "servizio": "Sky",
+            "url": URL_INTER,
+            "messaggio": "",
+        }
+
+    # Fallback: competizione non riconosciuta → nessun redirect, solo avviso
     return {
-        "tipo": "sito",
-        "servizio": servizio,
-        "url": URL_INTER,
-        "messaggio": "",
+        "tipo": "sconosciuto",
+        "servizio": "",
+        "url": "",
+        "messaggio": "Questa partita non è disponibile sul nostro sito",
     }
 
 
@@ -109,7 +139,6 @@ def fetch_inter_matches():
 
         tutti_events.extend(events)
 
-        # Interrompi se l'API dice che non ci sono altre pagine
         if not data.get("hasNextPage", False):
             break
 
@@ -146,7 +175,6 @@ def fetch_inter_matches():
             "destinazione": destinazione,
         })
 
-    # Deduplica per timestamp + squadre (evita doppioni tra pagine)
     viste = set()
     partite_univoche = []
     for p in partite:

@@ -11,18 +11,16 @@ BASE_URL = "https://api.jolpi.ca/ergast/f1"
 
 ANNO = "current"
 
-URL_F1 = "https://tuo-sito.example/f1"  # ⚠️ SOSTITUISCI con l'URL giusto
+URL_F1 = os.getenv("URL_F1", "")
 
-# Durate stimate (secondi) con margine sulla durata nominale:
-# qualifica 60', sprint ~30', SQ ~44', gara 120'.
+# Durate stimate (secondi) con margine sulla durata nominale.
 DURATA_QUALIFICA = 75 * 60
 DURATA_SPRINT = 45 * 60
 DURATA_GARA = 150 * 60
 DURATA_QUALIFICA_SPRINT = 55 * 60
 DURATA_DEFAULT = 120 * 60
 
-# Se la fine stimata è passata ma i risultati non sono ancora pubblicati,
-# trattiamo la sessione come ancora "in corso" per questa tolleranza.
+# Tolleranza post-fine se i risultati non sono ancora pubblicati.
 TOLLERANZA = 30 * 60
 
 FERRARI_DRIVER_IDS = {"leclerc", "hamilton"}
@@ -146,8 +144,6 @@ def costruisci_sessione(circuit, round_number, race_name, nome_sessione,
 
 
 def _sessione_in_corso(s, adesso_ts):
-    """True se la sessione è in corso (tempo reale o tolleranza post-fine
-    quando i risultati non sono ancora pubblicati)."""
     durata = s.get("durata", DURATA_DEFAULT)
     fine = s["startTimestamp"] + durata
     if s["startTimestamp"] <= adesso_ts < fine:
@@ -159,8 +155,6 @@ def _sessione_in_corso(s, adesso_ts):
 
 
 def _sessione_vicina(sessioni, adesso_ts):
-    """Prima sessione in corso (con tolleranza), altrimenti prima futura,
-    altrimenti ultima della lista."""
     for s in sessioni:
         if _sessione_in_corso(s, adesso_ts):
             return s
@@ -171,6 +165,9 @@ def _sessione_vicina(sessioni, adesso_ts):
 
 
 def fetch_full():
+    if not URL_F1:
+        print("⚠️ Secret URL_F1 mancante o vuoto")
+
     url = f"{BASE_URL}/{ANNO}/races/"
     data = richiedi_json(url)
     if not data:
@@ -230,8 +227,6 @@ def fetch_full():
     round_target = vicina["round"] if vicina else None
     print(f"🎯 Round target per i risultati: {round_target}")
 
-    # I risultati si scaricano appena la sessione è davvero conclusa
-    # (tempo reale), non aspettando la tolleranza.
     for s in sessioni:
         durata = s.get("durata", DURATA_DEFAULT)
         if (round_target is not None

@@ -3,6 +3,7 @@
 // =====================================================
 const MARGINE_MS = 0;
 const DURATA_CALCIO = 3 * 60 * 60; // 3 ore (in secondi)
+const DURATA_REDIRECT = 5; // secondi di countdown prima del redirect
 
 // =====================================================
 // ELEMENTI
@@ -17,7 +18,7 @@ const elCardF1 = document.getElementById("card-f1");
 // Stato degli elementi countdown
 const statoElementi = new WeakMap();
 
-// Se true, il redirect automatico è già stato fatto (per non rifarlo)
+// Se true, il redirect automatico è già stato fatto (o annullato)
 let redirectEffettuato = false;
 
 // =====================================================
@@ -56,6 +57,105 @@ function formattaDataOra(tsSecondi) {
   return `${dataCap} ${oraStr}`;
 }
 
+function nomeEvento(evento) {
+  if (evento.competizione) {
+    return `${evento.home_team} – ${evento.away_team}`;
+  }
+  return `${evento.sessione} · ${evento.gp}`;
+}
+
+// =====================================================
+// REDIRECT CON MODALE CENTRATO
+// =====================================================
+function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
+  if (!eventoPrioritario || !eventoPrioritario.destinazione) return;
+  const dest = eventoPrioritario.destinazione;
+  if (dest.tipo !== "sito" || !dest.url) return;
+  if (redirectEffettuato) return;
+
+  // Overlay scuro
+  const overlay = document.createElement("div");
+  overlay.id = "overlay-redirect";
+  overlay.style.cssText = `
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; padding: 20px;
+  `;
+
+  // Card centrale
+  const card = document.createElement("div");
+  card.style.cssText = `
+    background: #1a1a2e; color: #fff; border-radius: 14px;
+    padding: 28px 32px; max-width: 460px; width: 100%;
+    text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    font-family: inherit;
+  `;
+
+  const nome = nomeEvento(eventoPrioritario);
+
+  card.innerHTML = `
+    <div style="font-size: 1.05rem; line-height: 1.5; margin-bottom: 18px;">
+      Tra <strong id="countdown-redirect" style="font-size: 1.6rem; color: #f4a261;">${DURATA_REDIRECT}</strong>
+      secondi verrai reindirizzato alla diretta di<br>
+      <strong style="font-size: 1.15rem;">${nome}</strong>
+    </div>
+    <button id="annulla-redirect" style="
+      background: #e63946; color: #fff; border: none;
+      padding: 12px 28px; border-radius: 8px; cursor: pointer;
+      font-size: 1rem; font-weight: 600; width: 100%;
+    ">Annulla</button>
+  `;
+
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+
+  let secondi = DURATA_REDIRECT;
+  const countEl = document.getElementById("countdown-redirect");
+
+  const interval = setInterval(() => {
+    secondi--;
+    if (countEl) countEl.textContent = secondi;
+    if (secondi <= 0) {
+      clearInterval(interval);
+      redirectEffettuato = true;
+      window.location.href = dest.url;
+    }
+  }, 1000);
+
+  document.getElementById("annulla-redirect").addEventListener("click", () => {
+    clearInterval(interval);
+    redirectEffettuato = true;
+    overlay.remove();
+
+    if (eventoSecondario && eventoSecondario.destinazione?.url) {
+      mostraPulsanteSecondario(eventoSecondario);
+    }
+  });
+}
+
+function mostraPulsanteSecondario(evento) {
+  const nome = nomeEvento(evento);
+  const box = document.createElement("div");
+  box.id = "box-secondario";
+  box.style.cssText = `
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #2d6a4f; color: #fff; padding: 14px 20px;
+    border-radius: 10px; z-index: 9998; display: flex;
+    gap: 14px; align-items: center; font-size: 0.95rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35); max-width: 92%;
+    flex-wrap: wrap; justify-content: center;
+  `;
+  box.innerHTML = `
+    <span>C'è anche <strong>${nome}</strong> in corso.</span>
+    <a href="${evento.destinazione.url}" style="
+      background: #fff; color: #2d6a4f; padding: 8px 18px;
+      border-radius: 6px; text-decoration: none; font-weight: 700;
+      white-space: nowrap;
+    ">Guarda ora</a>
+  `;
+  document.body.appendChild(box);
+}
+
 // =====================================================
 // INIT
 // =====================================================
@@ -88,7 +188,6 @@ async function init() {
     }
 
     // --- F1: ultima sessione conclusa CON risultati Ferrari disponibili ---
-    // Mostrata SOLO se appartiene allo stesso round della sessione corrente.
     let ultimiRisultatiF1 = null;
     if (daMostrareF1) {
       for (let i = f1.length - 1; i >= 0; i--) {
@@ -123,6 +222,28 @@ async function init() {
     elGriglia.hidden = false;
 
     avviaTuttiCountdown();
+
+    // --- Redirect automatico con priorità Inter ---
+    const interInCorso = daMostrareInter &&
+      daMostrareInter.startTimestamp <= adessoSecondi &&
+      adessoSecondi < daMostrareInter.startTimestamp + DURATA_CALCIO;
+
+    const f1InCorso = daMostrareF1 && (() => {
+      const durata = daMostrareF1.durata || 2 * 60 * 60;
+      return daMostrareF1.startTimestamp <= adessoSecondi &&
+             adessoSecondi < daMostrareF1.startTimestamp + durata;
+    })();
+
+    const eventiInCorso = [];
+    if (interInCorso) eventiInCorso.push({ tipo: "inter", evento: daMostrareInter });
+    if (f1InCorso) eventiInCorso.push({ tipo: "f1", evento: daMostrareF1 });
+
+    if (eventiInCorso.length > 0) {
+      avviaRedirectConCountdown(
+        eventiInCorso[0].evento,
+        eventiInCorso[1]?.evento || null
+      );
+    }
 
   } catch (err) {
     console.error(err);
@@ -179,7 +300,6 @@ function renderCardInter(p) {
 function renderCardF1(s, ultimiRisultati) {
   let risultatiHtml = "";
 
-  // Caso A: la sessione mostrata ha già i suoi risultati (es. gara appena finita)
   if (s.risultatiFerrari && s.risultatiFerrari.length > 0) {
     risultatiHtml = `
       <div class="f1-risultati">
@@ -192,10 +312,7 @@ function renderCardF1(s, ultimiRisultati) {
         `).join("")}
       </div>
     `;
-  }
-  // Caso B: la sessione mostrata non ha risultati, ma esiste un'ultima
-  // sessione dello stesso round che li ha → mostrala in una sub-card
-  else if (ultimiRisultati) {
+  } else if (ultimiRisultati) {
     risultatiHtml = `
       <div class="f1-risultati">
         <div class="f1-risultati-titolo">Ultimi risultati</div>
@@ -236,30 +353,17 @@ function renderCardF1(s, ultimiRisultati) {
 }
 
 // =====================================================
-// COUNTDOWN CON LOGICA "EVENTI IN CORSO"
+// COUNTDOWN (solo UI — il redirect è gestito da avviaRedirectConCountdown)
 // =====================================================
 function avviaTuttiCountdown() {
   function tick() {
     const adesso = Date.now();
     const elementi = Array.from(document.querySelectorAll("[data-ts]"));
 
-    const eventiInCorso = elementi.filter(el => {
-      const ts = parseInt(el.dataset.ts, 10) * 1000;
-      const durata = parseInt(el.dataset.durata, 10) * 1000;
-      return adesso >= ts && adesso < ts + durata;
-    });
-
-    if (eventiInCorso.length > 1) {
-      eventiInCorso.forEach(e => {
-        e.dataset.noAutoRedirect = "true";
-      });
-    }
-
     elementi.forEach(el => {
       const ts = parseInt(el.dataset.ts, 10) * 1000;
       const durata = parseInt(el.dataset.durata, 10) * 1000;
       const url = el.dataset.url || "";
-      const noAuto = el.dataset.noAutoRedirect === "true";
       const diff = ts - adesso;
       const statoPrecedente = statoElementi.get(el) || "";
 
@@ -267,19 +371,6 @@ function avviaTuttiCountdown() {
         el.textContent = formattaCountdown(ts);
         statoElementi.set(el, "attesa");
       } else if (adesso < ts + durata) {
-        const puoRedirectAuto = (
-          eventiInCorso.length === 1 &&
-          !noAuto &&
-          url &&
-          !redirectEffettuato
-        );
-
-        if (puoRedirectAuto) {
-          redirectEffettuato = true;
-          window.location.replace(url);
-          return;
-        }
-
         if (url) {
           if (statoPrecedente !== "bottone") {
             el.innerHTML = `<button class="btn-guarda">Guarda ora</button>`;

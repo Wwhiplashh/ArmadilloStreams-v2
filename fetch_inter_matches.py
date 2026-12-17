@@ -8,8 +8,13 @@ RAPIDAPI_HOST = "sportapi7.p.rapidapi.com"
 INTER_TEAM_ID = 2697
 
 # --- CONFIGURAZIONE: URL DEL TUO SITO ---
-URL_SERIE_A   = "https://tuo-sito.example/serie-a"
-URL_CHAMPIONS = "https://tuo-sito.example/champions"
+# ⚠️ SOSTITUISCI con l'URL reale del tuo sito di streaming.
+# Un unico URL per tutte le partite dell'Inter (qualsiasi competizione).
+URL_INTER = "https://tuo-sito.example/inter"
+
+# Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
+# Con 1 richiesta al giorno, 1 pagina basta; il tetto a 2 è una sicurezza.
+MAX_PAGES = 2
 
 # --- Cartella dei loghi scaricati ---
 LOGOS_DIR = "logos"
@@ -17,46 +22,30 @@ os.makedirs(LOGOS_DIR, exist_ok=True)
 
 
 def determina_destinazione(competizione, data_dt):
+    """Restituisce sempre tipo='sito' con l'URL del nostro sito.
+    'servizio' è solo informativo: indica la piattaforma ufficiale
+    dove la partita viene trasmessa in Italia.
+    """
     comp = competizione.lower()
 
     if "serie a" in comp:
-        return {
-            "tipo": "sito",
-            "servizio": "DAZN",
-            "url": URL_SERIE_A,
-            "messaggio": "",
-        }
+        servizio = "DAZN"
+    elif "champions league" in comp:
+        # Sky/Now trasmette la maggior parte delle partite;
+        # il mercoledì alcune sono in esclusiva Prime Video.
+        servizio = "Prime Video" if data_dt.weekday() == 2 else "Sky/Now"
+    elif "coppa italia" in comp or "supercoppa" in comp or "super cup" in comp:
+        servizio = "Mediaset"
+    elif "europa league" in comp or "conference league" in comp:
+        servizio = "Sky/Now"
+    else:
+        servizio = "Piattaforma ufficiale"
 
-    if "coppa italia" in comp or "supercoppa" in comp or "super cup" in comp:
-        # Entrambe in chiaro su Mediaset, nessun redirect
-        return {
-            "tipo": "tv",
-            "servizio": "Mediaset",
-            "url": "",
-            "messaggio": "In chiaro su Mediaset: potrai guardarla in TV",
-        }
-
-    if "champions league" in comp:
-        if data_dt.weekday() == 2:  # mercoledì
-            return {
-                "tipo": "esterno",
-                "servizio": "Prime Video",
-                "url": "",
-                "messaggio": "Esclusiva Prime Video: non sarà trasmessa sul nostro sito",
-            }
-        return {
-            "tipo": "sito",
-            "servizio": "Sky Sport Uno",
-            "url": URL_CHAMPIONS,
-            "messaggio": "",
-        }
-
-    # Fallback: competizione non riconosciuta → nessun redirect, solo avviso
     return {
-        "tipo": "sconosciuto",
-        "servizio": "",
-        "url": "",
-        "messaggio": "Questa partita non è disponibile sul nostro sito",
+        "tipo": "sito",
+        "servizio": servizio,
+        "url": URL_INTER,
+        "messaggio": "",
     }
 
 
@@ -68,7 +57,6 @@ def scarica_logo(team_id, team_name):
     filename = f"team_{team_id}.png"
     local_path = os.path.join(LOGOS_DIR, filename)
 
-    # Se il file esiste già, non riscaricarlo (risparmia tempo e banda)
     if os.path.exists(local_path):
         return local_path
 
@@ -93,28 +81,42 @@ def fetch_inter_matches():
         print("❌ Errore: RAPIDAPI_KEY non impostata!")
         return
 
-    url = f"https://sportapi7.p.rapidapi.com/api/v1/team/{INTER_TEAM_ID}/events/next/0"
     headers = {
         "X-RapidAPI-Key": RAPIDAPI_KEY,
         "X-RapidAPI-Host": RAPIDAPI_HOST,
     }
 
-    try:
-        response = requests.get(url, headers=headers, timeout=10)
-    except requests.RequestException as e:
-        print(f"❌ Errore di connessione: {e}")
-        return
+    tutti_events = []
 
-    if response.status_code != 200:
-        print(f"❌ Errore HTTP {response.status_code}: {response.text}")
-        return
+    for page in range(MAX_PAGES):
+        url = f"https://sportapi7.p.rapidapi.com/api/v1/team/{INTER_TEAM_ID}/events/next/{page}"
+        try:
+            response = requests.get(url, headers=headers, timeout=10)
+        except requests.RequestException as e:
+            print(f"❌ Errore di connessione (pagina {page}): {e}")
+            break
 
-    data = response.json()
-    events = data.get("events", [])
-    print(f"ℹ️ Partite trovate: {len(events)}")
+        if response.status_code != 200:
+            print(f"❌ Errore HTTP {response.status_code} (pagina {page}): {response.text}")
+            break
+
+        data = response.json()
+        events = data.get("events", [])
+        print(f"ℹ️ Pagina {page}: {len(events)} eventi")
+
+        if not events:
+            break
+
+        tutti_events.extend(events)
+
+        # Interrompi se l'API dice che non ci sono altre pagine
+        if not data.get("hasNextPage", False):
+            break
+
+    print(f"ℹ️ Partite trovate in totale: {len(tutti_events)}")
 
     partite = []
-    for event in events:
+    for event in tutti_events:
         tournament = event.get("tournament", {})
         home = event.get("homeTeam", {})
         away = event.get("awayTeam", {})
@@ -123,12 +125,11 @@ def fetch_inter_matches():
             continue
 
         data_dt_utc = datetime.fromtimestamp(timestamp, tz=timezone.utc)
-        data_dt_locale = datetime.fromtimestamp(timestamp)  # per il calcolo TV
+        data_dt_locale = datetime.fromtimestamp(timestamp)
 
         competition = tournament.get("name", "Competizione sconosciuta")
         destinazione = determina_destinazione(competition, data_dt_locale)
 
-        # Scarica i loghi localmente (evita il blocco CORS di Sofascore)
         home_id = home.get("id")
         away_id = away.get("id")
         home_logo = scarica_logo(home_id, home.get("name", "Sconosciuta"))
@@ -145,12 +146,21 @@ def fetch_inter_matches():
             "destinazione": destinazione,
         })
 
-    partite.sort(key=lambda x: x["startTimestamp"])
+    # Deduplica per timestamp + squadre (evita doppioni tra pagine)
+    viste = set()
+    partite_univoche = []
+    for p in partite:
+        chiave = (p["startTimestamp"], p["home_team"], p["away_team"])
+        if chiave not in viste:
+            viste.add(chiave)
+            partite_univoche.append(p)
+
+    partite_univoche.sort(key=lambda x: x["startTimestamp"])
 
     with open("calendar.json", "w", encoding="utf-8") as f:
-        json.dump(partite, f, indent=2, ensure_ascii=False)
+        json.dump(partite_univoche, f, indent=2, ensure_ascii=False)
 
-    print(f"✅ Generate {len(partite)} partite.")
+    print(f"✅ Generate {len(partite_univoche)} partite.")
 
 
 if __name__ == "__main__":

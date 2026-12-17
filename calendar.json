@@ -23,10 +23,10 @@
     "away_logo": "logos/team_2699.png",
     "competizione": "Super Cup",
     "destinazione": {
-      "tipo": "sito",
+      "tipo": "tv",
       "servizio": "Mediaset",
-      "url": "https://tuo-sito.example/inter",
-      "messaggio": ""
+      "url": "",
+      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
     }
   },
   {
@@ -99,7 +99,7 @@
     "competizione": "UEFA Champions League",
     "destinazione": {
       "tipo": "sito",
-      "servizio": "Sky/Now",
+      "servizio": "Sky",
       "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
@@ -128,10 +128,10 @@
     "away_logo": "logos/team_2697.png",
     "competizione": "UEFA Champions League",
     "destinazione": {
-      "tipo": "sito",
-      "servizio": "Prime Video",
-      "url": "https://tuo-sito.example/inter",
-      "messaggio": ""
+      "tipo": "esterno",
+      "servizio": "Amazon Prime Video",
+      "url": "",
+      "messaggio": "Esclusiva Prime Video: non sarà trasmessa sul nostro sito"
     }
   },
   {
@@ -158,10 +158,10 @@
     "away_logo": "logos/team_2685.png",
     "competizione": "Coppa Italia",
     "destinazione": {
-      "tipo": "sito",
+      "tipo": "tv",
       "servizio": "Mediaset",
-      "url": "https://tuo-sito.example/inter",
-      "messaggio": ""
+      "url": "",
+      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
     }
   },
   {

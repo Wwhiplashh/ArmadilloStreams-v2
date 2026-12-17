@@ -11,35 +11,73 @@ INTER_TEAM_ID = 2697
 CRAWLORA_API_KEY = os.getenv("CRAWLORA_API_KEY")
 CRAWLORA_URL = "https://api.crawlora.net/api/v1/sofascore/event-tv-channels"
 
-# --- CONFIGURAZIONE: URL DEL TUO SITO PER COMPETIZIONE ---
+# --- URL DEL TUO SITO (letti da GitHub Secrets) ---
+URL_SERIE_A = os.getenv("URL_SERIE_A", "")
+URL_CHAMPIONS = os.getenv("URL_CHAMPIONS", "")
+URL_EUROPA_LEAGUE = os.getenv("URL_EUROPA_LEAGUE", "")
+URL_CONFERENCE_LEAGUE = os.getenv("URL_CONFERENCE_LEAGUE", "")
+URL_FALLBACK = os.getenv("URL_FALLBACK", "")
+
+URL_SKY_UNO = os.getenv("URL_SKY_UNO", "")
+URL_SKY_CALCIO = os.getenv("URL_SKY_CALCIO", "")
+URL_SKY_ARENA = os.getenv("URL_SKY_ARENA", "")
+URL_SKY_252 = os.getenv("URL_SKY_252", "")
+URL_SKY_253 = os.getenv("URL_SKY_253", "")
+URL_SKY_254 = os.getenv("URL_SKY_254", "")
+URL_SKY_255 = os.getenv("URL_SKY_255", "")
+
 URL_COMPETIZIONI = {
-    "serie a": "https://dlhd.pk/stream/stream-877.php",
-    "champions league": "https://www.google.com/search?client=firefox-b-d&q=inter",  # fallback
-    "europa league": "https://www.google.com/search?client=firefox-b-d&q=inter",  # fallback
-    "conference league": "https://www.google.com/search?client=firefox-b-d&q=inter",  # fallback
+    "serie a": URL_SERIE_A,
+    "champions league": URL_CHAMPIONS,
+    "europa league": URL_EUROPA_LEAGUE,
+    "conference league": URL_CONFERENCE_LEAGUE,
 }
 
-# Mappa canale Sky → URL specifico sul tuo sito.
-# ⚠️ SOSTITUISCI i segnaposto con gli URL reali delle pagine per canale.
 MAPPA_CANALI_SKY = {
-    "Sky Sport Uno": "https://dlhd.pk/stream/stream-461.php",
-    "Sky Sport Calcio": "https://dlhd.pk/stream/stream-870.php",
-    "Sky Sport Arena": "https://dlhd.pk/stream/stream-462.php",
-    "Sky Sport 252": "https://dlhd.pk/stream/stream-872.php",
-    "Sky Sport 253": "https://dlhd.pk/stream/stream-873.php",
-    "Sky Sport 254": "https://dlhd.pk/stream/stream-874.php",
+    "Sky Sport Uno": URL_SKY_UNO,
+    "Sky Sport Calcio": URL_SKY_CALCIO,
+    "Sky Sport Arena": URL_SKY_ARENA,
+    "Sky Sport 252": URL_SKY_252,
+    "Sky Sport 253": URL_SKY_253,
+    "Sky Sport 254": URL_SKY_254,
+    "Sky Sport 255": URL_SKY_255,
 }
 
-URL_FALLBACK = "https://www.google.com/search?client=firefox-b-d&q=inter"
+# Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
 MAX_PAGES = 1
 
+# --- Cartella dei loghi scaricati ---
 LOGOS_DIR = "logos"
 os.makedirs(LOGOS_DIR, exist_ok=True)
 
 
+def avvisa_url_mancanti():
+    attesi = {
+        "URL_SERIE_A": URL_SERIE_A,
+        "URL_CHAMPIONS": URL_CHAMPIONS,
+        "URL_EUROPA_LEAGUE": URL_EUROPA_LEAGUE,
+        "URL_CONFERENCE_LEAGUE": URL_CONFERENCE_LEAGUE,
+        "URL_FALLBACK": URL_FALLBACK,
+        "URL_SKY_UNO": URL_SKY_UNO,
+        "URL_SKY_CALCIO": URL_SKY_CALCIO,
+        "URL_SKY_ARENA": URL_SKY_ARENA,
+        "URL_SKY_252": URL_SKY_252,
+        "URL_SKY_253": URL_SKY_253,
+        "URL_SKY_254": URL_SKY_254,
+        "URL_SKY_255": URL_SKY_255,
+    }
+    for nome, valore in attesi.items():
+        if not valore:
+            print(f"⚠️ Secret mancante o vuoto: {nome}")
+
+
 def canali_tv_crawlora(event_id):
     """Restituisce la lista dei nomi dei canali TV italiani per l'evento."""
-    if not CRAWLORA_API_KEY or not event_id:
+    if not CRAWLORA_API_KEY:
+        print(f"⚠️ Crawlora: CRAWLORA_API_KEY mancante (event_id {event_id})")
+        return []
+    if not event_id:
+        print("⚠️ Crawlora: event_id mancante")
         return []
     try:
         r = requests.get(
@@ -48,12 +86,14 @@ def canali_tv_crawlora(event_id):
             headers={"x-api-key": CRAWLORA_API_KEY},
             timeout=15,
         )
+        print(f"🔍 Crawlora event_id={event_id} → HTTP {r.status_code}")
         if r.status_code != 200:
-            print(f"⚠️ Crawlora HTTP {r.status_code} per event_id {event_id}")
             return []
         data = r.json()
         channels = data.get("data", {}).get("channels", [])
-        return [c.get("name") for c in channels if c.get("name")]
+        nomi = [c.get("name") for c in channels if c.get("name")]
+        print(f"🔍 Crawlora canali IT: {nomi}")
+        return nomi
     except Exception as e:
         print(f"⚠️ Errore Crawlora per event_id {event_id}: {e}")
         return []
@@ -62,9 +102,9 @@ def canali_tv_crawlora(event_id):
 def url_per_competizione(competizione):
     comp = competizione.lower()
     for chiave, url in URL_COMPETIZIONI.items():
-        if chiave in comp:
+        if chiave in comp and url:
             return url
-    return URL_FALLBACK
+    return URL_FALLBACK or ""
 
 
 def url_sky_per_evento(event_id, competizione):
@@ -73,12 +113,16 @@ def url_sky_per_evento(event_id, competizione):
     """
     canali = canali_tv_crawlora(event_id)
     for nome in canali:
-        if nome in MAPPA_CANALI_SKY:
-            return MAPPA_CANALI_SKY[nome]
+        url = MAPPA_CANALI_SKY.get(nome)
+        if url:
+            print(f"✅ Canale risolto: {nome} → {url}")
+            return url
+    print(f"↩️ Fallback a URL generico per {competizione}")
     return url_per_competizione(competizione)
 
 
 def determina_destinazione(competizione, data_dt, event_id=None):
+    """Restituisce tipo/url/messaggio per il redirect e 'servizio' informativo."""
     comp = competizione.lower()
 
     if "serie a" in comp:
@@ -113,7 +157,6 @@ def determina_destinazione(competizione, data_dt, event_id=None):
         }
 
     if "europa league" in comp or "conference league" in comp:
-        # Stessa volatilità di canali Sky della Champions (Uno/Calcio/Arena/252-255).
         return {
             "tipo": "sito",
             "servizio": "Sky",
@@ -130,6 +173,7 @@ def determina_destinazione(competizione, data_dt, event_id=None):
 
 
 def scarica_logo(team_id, team_name):
+    """Scarica il logo di una squadra e restituisce il percorso locale."""
     if not team_id:
         return ""
     filename = f"team_{team_id}.png"
@@ -155,6 +199,8 @@ def fetch_inter_matches():
     if not RAPIDAPI_KEY:
         print("❌ Errore: RAPIDAPI_KEY non impostata!")
         return
+
+    avvisa_url_mancanti()
 
     headers = {
         "X-RapidAPI-Key": RAPIDAPI_KEY,

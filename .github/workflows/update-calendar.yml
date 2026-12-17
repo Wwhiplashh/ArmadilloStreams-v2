@@ -29,9 +29,24 @@ jobs:
         run: python fetch_inter_matches.py
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
+          URL_SERIE_A: ${{ secrets.URL_SERIE_A }}
+          URL_CHAMPIONS: ${{ secrets.URL_CHAMPIONS }}
+          URL_EUROPA_LEAGUE: ${{ secrets.URL_EUROPA_LEAGUE }}
+          URL_CONFERENCE_LEAGUE: ${{ secrets.URL_CONFERENCE_LEAGUE }}
+          URL_FALLBACK: ${{ secrets.URL_FALLBACK }}
+          URL_SKY_UNO: ${{ secrets.URL_SKY_UNO }}
+          URL_SKY_CALCIO: ${{ secrets.URL_SKY_CALCIO }}
+          URL_SKY_ARENA: ${{ secrets.URL_SKY_ARENA }}
+          URL_SKY_252: ${{ secrets.URL_SKY_252 }}
+          URL_SKY_253: ${{ secrets.URL_SKY_253 }}
+          URL_SKY_254: ${{ secrets.URL_SKY_254 }}
+          URL_SKY_255: ${{ secrets.URL_SKY_255 }}
 
       - name: Genera calendario F1
         run: python fetch_f1.py
+        env:
+          URL_F1: ${{ secrets.URL_F1 }}
 
       - name: Commit e push
         run: |

@@ -10,7 +10,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -23,10 +23,10 @@
     "away_logo": "logos/team_2699.png",
     "competizione": "Super Cup",
     "destinazione": {
-      "tipo": "tv",
+      "tipo": "sito",
       "servizio": "Mediaset",
-      "url": "",
-      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+      "url": "https://tuo-sito.example/inter",
+      "messaggio": ""
     }
   },
   {
@@ -40,7 +40,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -55,7 +55,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -70,7 +70,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -85,7 +85,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -99,8 +99,8 @@
     "competizione": "UEFA Champions League",
     "destinazione": {
       "tipo": "sito",
-      "servizio": "Sky Sport Uno",
-      "url": "https://tuo-sito.example/champions",
+      "servizio": "Sky/Now",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -115,7 +115,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -128,10 +128,10 @@
     "away_logo": "logos/team_2697.png",
     "competizione": "UEFA Champions League",
     "destinazione": {
-      "tipo": "esterno",
+      "tipo": "sito",
       "servizio": "Prime Video",
-      "url": "",
-      "messaggio": "Esclusiva Prime Video: non sarà trasmessa sul nostro sito"
+      "url": "https://tuo-sito.example/inter",
+      "messaggio": ""
     }
   },
   {
@@ -145,7 +145,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -158,10 +158,10 @@
     "away_logo": "logos/team_2685.png",
     "competizione": "Coppa Italia",
     "destinazione": {
-      "tipo": "tv",
+      "tipo": "sito",
       "servizio": "Mediaset",
-      "url": "",
-      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+      "url": "https://tuo-sito.example/inter",
+      "messaggio": ""
     }
   },
   {
@@ -175,7 +175,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -190,7 +190,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -205,7 +205,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -220,7 +220,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -235,7 +235,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -250,7 +250,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -265,7 +265,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -280,7 +280,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -295,7 +295,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -310,7 +310,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -325,7 +325,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -340,7 +340,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -355,7 +355,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -370,7 +370,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -385,7 +385,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   },
@@ -400,7 +400,7 @@
     "destinazione": {
       "tipo": "sito",
       "servizio": "DAZN",
-      "url": "https://tuo-sito.example/serie-a",
+      "url": "https://tuo-sito.example/inter",
       "messaggio": ""
     }
   }

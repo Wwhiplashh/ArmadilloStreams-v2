@@ -7,10 +7,19 @@ RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
 RAPIDAPI_HOST = "sportapi7.p.rapidapi.com"
 INTER_TEAM_ID = 2697
 
-# --- CONFIGURAZIONE: URL DEL TUO SITO ---
-# ⚠️ SOSTITUISCI con l'URL reale della pagina del tuo sito che trasmette
-# le partite dell'Inter (Serie A, Champions su Sky, Europa/Conference).
-URL_INTER = "https://tuo-sito.example/inter"
+# --- CONFIGURAZIONE: URL DEL TUO SITO PER COMPETIZIONE ---
+# ⚠️ SOSTITUISCI i segnaposto con gli URL reali delle pagine del tuo sito.
+# Il matching è per sottostringa (case-insensitive) del nome competizione
+# così come arriva da Sofascore.
+URL_COMPETIZIONI = {
+    "serie a": "https://tuo-sito.example/serie-a",
+    "champions league": "https://tuo-sito.example/champions",
+    "europa league": "https://tuo-sito.example/europa-league",
+    "conference league": "https://tuo-sito.example/conference-league",
+}
+
+# Usato se una competizione trasmessa sul sito non è nella mappa.
+URL_FALLBACK = "https://tuo-sito.example/inter"
 
 # Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
 # Con 1 richiesta al giorno, 1 pagina basta.
@@ -21,13 +30,21 @@ LOGOS_DIR = "logos"
 os.makedirs(LOGOS_DIR, exist_ok=True)
 
 
+def url_per_competizione(competizione):
+    comp = competizione.lower()
+    for chiave, url in URL_COMPETIZIONI.items():
+        if chiave in comp:
+            return url
+    return URL_FALLBACK
+
+
 def determina_destinazione(competizione, data_dt):
     """Restituisce tipo/url/messaggio per il redirect e 'servizio' informativo.
-    - Serie A: DAZN (tutte le partite) -> tipo 'sito'
+    - Serie A: DAZN (tutte le 10 partite per giornata) -> tipo 'sito'
     - Champions: Sky (185/203) -> tipo 'sito'; Amazon Prime Video (18 partite,
       la migliore del mercoledì) -> tipo 'esterno' (avviso, nessun redirect)
     - Coppa Italia / Supercoppa: Mediaset -> tipo 'tv' (avviso, nessun redirect)
-    - Europa/Conference: Sky/NOW -> tipo 'sito'
+    - Europa/Conference: Sky -> tipo 'sito'
     """
     comp = competizione.lower()
 
@@ -35,7 +52,7 @@ def determina_destinazione(competizione, data_dt):
         return {
             "tipo": "sito",
             "servizio": "DAZN",
-            "url": URL_INTER,
+            "url": url_per_competizione(competizione),
             "messaggio": "",
         }
 
@@ -50,7 +67,7 @@ def determina_destinazione(competizione, data_dt):
         return {
             "tipo": "sito",
             "servizio": "Sky",
-            "url": URL_INTER,
+            "url": url_per_competizione(competizione),
             "messaggio": "",
         }
 
@@ -66,7 +83,7 @@ def determina_destinazione(competizione, data_dt):
         return {
             "tipo": "sito",
             "servizio": "Sky",
-            "url": URL_INTER,
+            "url": url_per_competizione(competizione),
             "messaggio": "",
         }
 
@@ -165,6 +182,7 @@ def fetch_inter_matches():
         away_logo = scarica_logo(away_id, away.get("name", "Sconosciuta"))
 
         partite.append({
+            "event_id": event.get("id"),
             "startTimestamp": timestamp,
             "startIso": data_dt_utc.isoformat(),
             "home_team": home.get("name", ""),

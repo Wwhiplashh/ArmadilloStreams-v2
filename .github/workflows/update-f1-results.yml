@@ -27,6 +27,8 @@ jobs:
 
       - name: Aggiorna risultati F1
         run: python fetch_f1.py --results-only
+        env:
+          URL_F1: ${{ secrets.URL_F1 }}
 
       - name: Commit e push
         run: |

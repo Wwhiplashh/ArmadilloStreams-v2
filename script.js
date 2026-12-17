@@ -4,6 +4,7 @@
 const MARGINE_MS = 0;
 const DURATA_CALCIO = 3 * 60 * 60; // 3 ore (in secondi)
 const DURATA_REDIRECT = 5; // secondi di countdown prima del redirect
+const TOLLERANZA_F1 = 30 * 60; // secondi di tolleranza post-fine (se risultati assenti)
 
 // =====================================================
 // ELEMENTI
@@ -15,10 +16,7 @@ const elGriglia = document.getElementById("griglia");
 const elCardInter = document.getElementById("card-inter");
 const elCardF1 = document.getElementById("card-f1");
 
-// Stato degli elementi countdown
 const statoElementi = new WeakMap();
-
-// Se true, il redirect automatico è già stato fatto (o annullato)
 let redirectEffettuato = false;
 
 // =====================================================
@@ -64,6 +62,19 @@ function nomeEvento(evento) {
   return `${evento.sessione} · ${evento.gp}`;
 }
 
+// Heuristic F1 "in corso": tempo reale O tolleranza post-fine se i risultati
+// non sono ancora pubblicati. Stessa logica di _sessione_in_corso in Python.
+function sessioneF1InCorso(s, adessoSecondi) {
+  const durata = s.durata || 2 * 60 * 60;
+  const fine = s.startTimestamp + durata;
+  if (s.startTimestamp <= adessoSecondi && adessoSecondi < fine) return true;
+  const haRisultati = s.risultatiFerrari && s.risultatiFerrari.length > 0;
+  if (fine <= adessoSecondi && adessoSecondi < fine + TOLLERANZA_F1 && !haRisultati) {
+    return true;
+  }
+  return false;
+}
+
 // =====================================================
 // REDIRECT CON MODALE CENTRATO
 // =====================================================
@@ -73,7 +84,6 @@ function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
   if (dest.tipo !== "sito" || !dest.url) return;
   if (redirectEffettuato) return;
 
-  // Overlay scuro
   const overlay = document.createElement("div");
   overlay.id = "overlay-redirect";
   overlay.style.cssText = `
@@ -82,7 +92,6 @@ function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
     z-index: 9999; padding: 20px;
   `;
 
-  // Card centrale
   const card = document.createElement("div");
   card.style.cssText = `
     background: #1a1a2e; color: #fff; border-radius: 14px;
@@ -168,7 +177,7 @@ async function init() {
 
     const adessoSecondi = Date.now() / 1000;
 
-    // --- INTER: prima cerca quella in corso, poi la prossima futura ---
+    // --- INTER ---
     let daMostrareInter = calcio.find(p => {
       return p.startTimestamp <= adessoSecondi &&
              adessoSecondi < p.startTimestamp + DURATA_CALCIO;
@@ -177,17 +186,13 @@ async function init() {
       daMostrareInter = calcio.find(p => p.startTimestamp > adessoSecondi);
     }
 
-    // --- F1: prima cerca quella in corso, poi la prossima futura ---
-    let daMostrareF1 = f1.find(s => {
-      const durata = s.durata || 2 * 60 * 60;
-      return s.startTimestamp <= adessoSecondi &&
-             adessoSecondi < s.startTimestamp + durata;
-    });
+    // --- F1 (con heuristic di tolleranza) ---
+    let daMostrareF1 = f1.find(s => sessioneF1InCorso(s, adessoSecondi));
     if (!daMostrareF1) {
       daMostrareF1 = f1.find(s => s.startTimestamp > adessoSecondi);
     }
 
-    // --- F1: ultima sessione conclusa CON risultati Ferrari disponibili ---
+    // --- F1: ultima sessione conclusa CON risultati Ferrari ---
     let ultimiRisultatiF1 = null;
     if (daMostrareF1) {
       for (let i = f1.length - 1; i >= 0; i--) {
@@ -228,6 +233,8 @@ async function init() {
       daMostrareInter.startTimestamp <= adessoSecondi &&
       adessoSecondi < daMostrareInter.startTimestamp + DURATA_CALCIO;
 
+    // Per il redirect F1 usiamo il tempo reale (non la tolleranza):
+    // se la sessione è finita, non ha senso mandare l'utente in diretta.
     const f1InCorso = daMostrareF1 && (() => {
       const durata = daMostrareF1.durata || 2 * 60 * 60;
       return daMostrareF1.startTimestamp <= adessoSecondi &&
@@ -333,6 +340,7 @@ function renderCardF1(s, ultimiRisultati) {
   const d = s.destinazione || {};
   const url = d.url || "";
   const durata = s.durata || 2 * 60 * 60;
+  const conclusa = (s.risultatiFerrari && s.risultatiFerrari.length > 0) ? "true" : "false";
 
   return `
     <div class="f1-sessione">${s.sessione}</div>
@@ -346,14 +354,15 @@ function renderCardF1(s, ultimiRisultati) {
       <div class="countdown"
            data-ts="${s.startTimestamp}"
            data-durata="${durata}"
-           data-url="${url}"></div>
+           data-url="${url}"
+           data-conclusa="${conclusa}"></div>
     </div>
     ${risultatiHtml}
   `;
 }
 
 // =====================================================
-// COUNTDOWN (solo UI — il redirect è gestito da avviaRedirectConCountdown)
+// COUNTDOWN (solo UI)
 // =====================================================
 function avviaTuttiCountdown() {
   function tick() {
@@ -367,10 +376,15 @@ function avviaTuttiCountdown() {
       const diff = ts - adesso;
       const statoPrecedente = statoElementi.get(el) || "";
 
+      // data-conclusa è presente solo sui countdown F1 (renderCardF1).
+      const isF1 = el.dataset.conclusa !== undefined;
+      const conclusa = el.dataset.conclusa === "true";
+
       if (diff > 0) {
         el.textContent = formattaCountdown(ts);
         statoElementi.set(el, "attesa");
       } else if (adesso < ts + durata) {
+        // In corso (tempo reale)
         if (url) {
           if (statoPrecedente !== "bottone") {
             el.innerHTML = `<button class="btn-guarda">Guarda ora</button>`;
@@ -384,6 +398,13 @@ function avviaTuttiCountdown() {
             el.textContent = "in corso";
             statoElementi.set(el, "in-corso");
           }
+        }
+      } else if (isF1 && !conclusa && adesso < ts + durata + TOLLERANZA_F1 * 1000) {
+        // Tolleranza post-fine: sessione finita ma risultati non ancora
+        // pubblicati → mostra "in corso" invece di "terminato".
+        if (statoPrecedente !== "in-corso") {
+          el.textContent = "in corso";
+          statoElementi.set(el, "in-corso");
         }
       } else {
         if (statoPrecedente !== "terminato") {

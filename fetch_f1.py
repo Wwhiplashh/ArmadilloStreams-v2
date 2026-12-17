@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import json
+import random
 import time
 import requests
 
@@ -22,8 +23,12 @@ DURATA_QUALIFICA_SPRINT = 60 * 60
 # Piloti Ferrari (driverId su Jolpica/Ergast)
 FERRARI_DRIVER_IDS = {"leclerc", "hamilton"}
 
-# Rate limit: Jolpica consente ~4 richieste/secondo.
-DELAY_TRA_RICHIESTE = 0.4
+# Rate limit Jolpica: ~4 req/s burst, 500 req/h sustained.
+# Con la nuova logica facciamo 1 richiesta calendario + 0-3 richieste risultati
+# per esecuzione, quindi possiamo permetterci un delay prudente.
+DELAY_TRA_RICHIESTE = 0.8
+JITTER_MAX = 0.4
+MAX_TENTATIVI = 5
 
 
 def determina_destinazione_f1():
@@ -48,15 +53,23 @@ def combina_data_ora(date_str, time_str):
         return None
 
 
-def richiedi_json(url, max_tentativi=4):
-    """GET con retry su 429 e delay tra le richieste."""
+def richiedi_json(url, max_tentativi=MAX_TENTATIVI):
+    """GET con retry su 429, backoff esponenziale con jitter, Retry-After."""
     for tentativo in range(1, max_tentativi + 1):
-        time.sleep(DELAY_TRA_RICHIESTE)
+        time.sleep(DELAY_TRA_RICHIESTE + random.uniform(0, JITTER_MAX))
         try:
             r = requests.get(url, headers=HEADERS, timeout=15)
             if r.status_code == 429:
-                attesa = 3 * tentativo
-                print(f"⚠️ 429 (tentativo {tentativo}/{max_tentativi}), attendo {attesa}s...")
+                retry_after = r.headers.get("Retry-After")
+                if retry_after:
+                    try:
+                        attesa = float(retry_after)
+                    except ValueError:
+                        attesa = 2 ** tentativo
+                else:
+                    attesa = 2 ** tentativo
+                attesa += random.uniform(0, 1)
+                print(f"⚠️ 429 (tentativo {tentativo}/{max_tentativi}), attendo {attesa:.1f}s...")
                 time.sleep(attesa)
                 continue
             if r.status_code != 200:
@@ -106,24 +119,14 @@ def fetch_risultati_ferrari(round_number, sessione):
     return out
 
 
-def aggiungi_sessione(sessioni, race, circuit, round_number, race_name,
-                      nome_sessione, data_str, ora_str, durata,
-                      endpoint_risultati, adesso):
-    """Helper per aggiungere una sessione alla lista."""
+def costruisci_sessione(race, circuit, round_number, race_name, nome_sessione,
+                        data_str, ora_str, durata, endpoint_risultati):
+    """Costruisce una sessione SENZA chiamare l'API dei risultati."""
     dt = combina_data_ora(data_str, ora_str)
     if not dt:
-        return
+        return None
     ts = int(dt.timestamp())
-
-    risultati = []
-    if endpoint_risultati:
-        if ts <= adesso.timestamp():
-            print(f"🔍 DEBUG: {nome_sessione} round {round_number} è passata, scarico risultati")
-            risultati = fetch_risultati_ferrari(round_number, endpoint_risultati)
-        else:
-            print(f"🔍 DEBUG: {nome_sessione} round {round_number} è futura, salto")
-
-    sessioni.append({
+    return {
         "tipo": "f1",
         "sessione": nome_sessione,
         "codiceSessione": nome_sessione.upper().replace(" ", "_"),
@@ -135,9 +138,10 @@ def aggiungi_sessione(sessioni, race, circuit, round_number, race_name,
         "startTimestamp": ts,
         "startIso": dt.isoformat(),
         "durata": durata,
-        "risultatiFerrari": risultati,
+        "risultatiFerrari": [],
         "destinazione": determina_destinazione_f1(),
-    })
+        "_endpoint": endpoint_risultati,
+    }
 
 
 def fetch_f1():
@@ -151,7 +155,8 @@ def fetch_f1():
     print(f"ℹ️ Round F1 trovati: {len(races)}")
 
     adesso = datetime.now(timezone.utc)
-    print(f"🕐 DEBUG: adesso = {adesso.isoformat()} (timestamp {int(adesso.timestamp())})")
+    adesso_ts = int(adesso.timestamp())
+    print(f"🕐 DEBUG: adesso = {adesso.isoformat()} (timestamp {adesso_ts})")
 
     sessioni = []
 
@@ -160,39 +165,69 @@ def fetch_f1():
         race_name = race.get("raceName", "GP")
         circuit = race.get("Circuit", {})
 
-        # --- Gara ---
-        aggiungi_sessione(
-            sessioni, race, circuit, round_number, race_name,
+        s = costruisci_sessione(
+            race, circuit, round_number, race_name,
             "Gara", race.get("date"), race.get("time", "00:00:00Z"),
-            DURATA_GARA, "results", adesso
+            DURATA_GARA, "results"
         )
+        if s:
+            sessioni.append(s)
 
-        # --- Qualifica normale ---
         qual = race.get("Qualifying", {})
-        aggiungi_sessione(
-            sessioni, race, circuit, round_number, race_name,
+        s = costruisci_sessione(
+            race, circuit, round_number, race_name,
             "Qualifica", qual.get("date"), qual.get("time", "00:00:00Z"),
-            DURATA_QUALIFICA, "qualifying", adesso
+            DURATA_QUALIFICA, "qualifying"
         )
+        if s:
+            sessioni.append(s)
 
-        # --- Sprint ---
         sprint = race.get("Sprint", {})
-        aggiungi_sessione(
-            sessioni, race, circuit, round_number, race_name,
+        s = costruisci_sessione(
+            race, circuit, round_number, race_name,
             "Sprint", sprint.get("date"), sprint.get("time", "00:00:00Z"),
-            DURATA_SPRINT, "sprint", adesso
+            DURATA_SPRINT, "sprint"
         )
+        if s:
+            sessioni.append(s)
 
-        # --- Qualifica Sprint (sessione informativa, senza risultati) ---
         sq = race.get("SprintQualifying") or race.get("SprintShootout")
         if sq:
-            aggiungi_sessione(
-                sessioni, race, circuit, round_number, race_name,
+            s = costruisci_sessione(
+                race, circuit, round_number, race_name,
                 "Qualifica Sprint", sq.get("date"), sq.get("time", "00:00:00Z"),
-                DURATA_QUALIFICA_SPRINT, None, adesso
+                DURATA_QUALIFICA_SPRINT, None
             )
+            if s:
+                sessioni.append(s)
 
     sessioni.sort(key=lambda x: x["startTimestamp"])
+
+    # Trova la sessione più vicina: in corso (ts <= adesso < ts+durata) o futura.
+    # I risultati Ferrari servono solo per il round di questa sessione, perché
+    # script.js mostra "Ultimi risultati" solo se stessoRound === daMostrareF1.round.
+    sessione_vicina = None
+    for s in sessioni:
+        if s["startTimestamp"] + s["durata"] > adesso_ts:
+            sessione_vicina = s
+            break
+    if sessione_vicina is None and sessioni:
+        sessione_vicina = sessioni[-1]
+
+    round_target = sessione_vicina["round"] if sessione_vicina else None
+    print(f"🎯 Round target per i risultati: {round_target}")
+
+    richieste_risultati = 0
+    for s in sessioni:
+        if (round_target is not None
+                and s["round"] == round_target
+                and s["startTimestamp"] <= adesso_ts
+                and s["_endpoint"]):
+            s["risultatiFerrari"] = fetch_risultati_ferrari(s["round"], s["_endpoint"])
+            richieste_risultati += 1
+        del s["_endpoint"]
+
+    print(f"ℹ️ Richieste risultati effettuate: {richieste_risultati}")
 
     with open("calendar_f1.json", "w", encoding="utf-8") as f:
         json.dump(sessioni, f, indent=2, ensure_ascii=False)

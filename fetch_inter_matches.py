@@ -7,27 +7,56 @@ RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
 RAPIDAPI_HOST = "sportapi7.p.rapidapi.com"
 INTER_TEAM_ID = 2697
 
+# --- CRAWLORA (proxy per i canali TV di Sofascore) ---
+CRAWLORA_API_KEY = os.getenv("CRAWLORA_API_KEY")
+CRAWLORA_URL = "https://api.crawlora.net/api/v1/sofascore/event-tv-channels"
+
 # --- CONFIGURAZIONE: URL DEL TUO SITO PER COMPETIZIONE ---
-# ⚠️ SOSTITUISCI i segnaposto con gli URL reali delle pagine del tuo sito.
-# Il matching è per sottostringa (case-insensitive) del nome competizione
-# così come arriva da Sofascore.
 URL_COMPETIZIONI = {
-    "serie a": "https://tuo-sito.example/serie-a",
-    "champions league": "https://tuo-sito.example/champions",
-    "europa league": "https://tuo-sito.example/europa-league",
-    "conference league": "https://tuo-sito.example/conference-league",
+    "serie a": "https://dlhd.pk/stream/stream-877.php",
+    "champions league": "https://www.google.com/search?client=firefox-b-d&q=inter",  # fallback
+    "europa league": "https://www.google.com/search?client=firefox-b-d&q=inter",  # fallback
+    "conference league": "https://www.google.com/search?client=firefox-b-d&q=inter",  # fallback
 }
 
-# Usato se una competizione trasmessa sul sito non è nella mappa.
-URL_FALLBACK = "https://tuo-sito.example/inter"
+# Mappa canale Sky → URL specifico sul tuo sito.
+# ⚠️ SOSTITUISCI i segnaposto con gli URL reali delle pagine per canale.
+MAPPA_CANALI_SKY = {
+    "Sky Sport Uno": "https://dlhd.pk/stream/stream-461.php",
+    "Sky Sport Calcio": "https://dlhd.pk/stream/stream-870.php",
+    "Sky Sport Arena": "https://dlhd.pk/stream/stream-462.php",
+    "Sky Sport 252": "https://dlhd.pk/stream/stream-872.php",
+    "Sky Sport 253": "https://dlhd.pk/stream/stream-873.php",
+    "Sky Sport 254": "https://dlhd.pk/stream/stream-874.php",
+}
 
-# Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
-# Con 1 richiesta al giorno, 1 pagina basta.
+URL_FALLBACK = "https://www.google.com/search?client=firefox-b-d&q=inter"
 MAX_PAGES = 1
 
-# --- Cartella dei loghi scaricati ---
 LOGOS_DIR = "logos"
 os.makedirs(LOGOS_DIR, exist_ok=True)
+
+
+def canali_tv_crawlora(event_id):
+    """Restituisce la lista dei nomi dei canali TV italiani per l'evento."""
+    if not CRAWLORA_API_KEY or not event_id:
+        return []
+    try:
+        r = requests.get(
+            CRAWLORA_URL,
+            params={"id": event_id, "country": "IT"},
+            headers={"x-api-key": CRAWLORA_API_KEY},
+            timeout=15,
+        )
+        if r.status_code != 200:
+            print(f"⚠️ Crawlora HTTP {r.status_code} per event_id {event_id}")
+            return []
+        data = r.json()
+        channels = data.get("data", {}).get("channels", [])
+        return [c.get("name") for c in channels if c.get("name")]
+    except Exception as e:
+        print(f"⚠️ Errore Crawlora per event_id {event_id}: {e}")
+        return []
 
 
 def url_per_competizione(competizione):
@@ -38,14 +67,18 @@ def url_per_competizione(competizione):
     return URL_FALLBACK
 
 
-def determina_destinazione(competizione, data_dt):
-    """Restituisce tipo/url/messaggio per il redirect e 'servizio' informativo.
-    - Serie A: DAZN (tutte le 10 partite per giornata) -> tipo 'sito'
-    - Champions: Sky (185/203) -> tipo 'sito'; Amazon Prime Video (18 partite,
-      la migliore del mercoledì) -> tipo 'esterno' (avviso, nessun redirect)
-    - Coppa Italia / Supercoppa: Mediaset -> tipo 'tv' (avviso, nessun redirect)
-    - Europa/Conference: Sky -> tipo 'sito'
+def url_sky_per_evento(event_id, competizione):
+    """Risolve il canale Sky specifico per l'evento via Crawlora.
+    Se fallisce o il canale non è in mappa, usa l'URL generico della competizione.
     """
+    canali = canali_tv_crawlora(event_id)
+    for nome in canali:
+        if nome in MAPPA_CANALI_SKY:
+            return MAPPA_CANALI_SKY[nome]
+    return url_per_competizione(competizione)
+
+
+def determina_destinazione(competizione, data_dt, event_id=None):
     comp = competizione.lower()
 
     if "serie a" in comp:
@@ -67,7 +100,7 @@ def determina_destinazione(competizione, data_dt):
         return {
             "tipo": "sito",
             "servizio": "Sky",
-            "url": url_per_competizione(competizione),
+            "url": url_sky_per_evento(event_id, competizione),
             "messaggio": "",
         }
 
@@ -80,14 +113,14 @@ def determina_destinazione(competizione, data_dt):
         }
 
     if "europa league" in comp or "conference league" in comp:
+        # Stessa volatilità di canali Sky della Champions (Uno/Calcio/Arena/252-255).
         return {
             "tipo": "sito",
             "servizio": "Sky",
-            "url": url_per_competizione(competizione),
+            "url": url_sky_per_evento(event_id, competizione),
             "messaggio": "",
         }
 
-    # Fallback: competizione non riconosciuta → nessun redirect, solo avviso
     return {
         "tipo": "sconosciuto",
         "servizio": "",
@@ -97,16 +130,12 @@ def determina_destinazione(competizione, data_dt):
 
 
 def scarica_logo(team_id, team_name):
-    """Scarica il logo di una squadra e restituisce il percorso locale."""
     if not team_id:
         return ""
-
     filename = f"team_{team_id}.png"
     local_path = os.path.join(LOGOS_DIR, filename)
-
     if os.path.exists(local_path):
         return local_path
-
     url = f"https://img.sofascore.com/api/v1/team/{team_id}/image"
     try:
         resp = requests.get(url, timeout=10)
@@ -119,7 +148,6 @@ def scarica_logo(team_id, team_name):
             print(f"⚠️ Impossibile scaricare logo per {team_name}: HTTP {resp.status_code}")
     except Exception as e:
         print(f"❌ Errore scaricando logo per {team_name}: {e}")
-
     return ""
 
 
@@ -150,12 +178,9 @@ def fetch_inter_matches():
         data = response.json()
         events = data.get("events", [])
         print(f"ℹ️ Pagina {page}: {len(events)} eventi")
-
         if not events:
             break
-
         tutti_events.extend(events)
-
         if not data.get("hasNextPage", False):
             break
 
@@ -174,7 +199,8 @@ def fetch_inter_matches():
         data_dt_locale = datetime.fromtimestamp(timestamp)
 
         competition = tournament.get("name", "Competizione sconosciuta")
-        destinazione = determina_destinazione(competition, data_dt_locale)
+        event_id = event.get("id")
+        destinazione = determina_destinazione(competition, data_dt_locale, event_id)
 
         home_id = home.get("id")
         away_id = away.get("id")
@@ -182,7 +208,7 @@ def fetch_inter_matches():
         away_logo = scarica_logo(away_id, away.get("name", "Sconosciuta"))
 
         partite.append({
-            "event_id": event.get("id"),
+            "event_id": event_id,
             "startTimestamp": timestamp,
             "startIso": data_dt_utc.isoformat(),
             "home_team": home.get("name", ""),

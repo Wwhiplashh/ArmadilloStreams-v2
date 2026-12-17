@@ -150,6 +150,21 @@
     }
   },
   {
+    "startTimestamp": 1801659600,
+    "startIso": "2027-02-03T13:00:00+00:00",
+    "home_team": "Inter",
+    "away_team": "Bologna",
+    "home_logo": "logos/team_2697.png",
+    "away_logo": "logos/team_2685.png",
+    "competizione": "Coppa Italia",
+    "destinazione": {
+      "tipo": "tv",
+      "servizio": "Mediaset",
+      "url": "",
+      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+    }
+  },
+  {
     "startTimestamp": 1802005200,
     "startIso": "2027-02-07T13:00:00+00:00",
     "home_team": "Inter",

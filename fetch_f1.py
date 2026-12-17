@@ -5,7 +5,11 @@ import requests
 
 HEADERS = {"User-Agent": "InterNextMatch/1.0"}
 BASE_URL = "https://api.jolpi.ca/ergast/f1"
-ANNO = 2026
+
+# Jolpica accetta "current" come valore di season (confermato dalla doc).
+# Fallback: se in futuro "current" non fosse più supportato, sostituire con
+# str(datetime.now(timezone.utc).year).
+ANNO = "current"
 
 URL_F1 = "https://tuo-sito.example/f1"  # ⚠️ SOSTITUISCI con l'URL giusto
 

@@ -20,11 +20,10 @@ URL_FALLBACK = os.getenv("URL_FALLBACK", "")
 
 URL_SKY_UNO = os.getenv("URL_SKY_UNO", "")
 URL_SKY_CALCIO = os.getenv("URL_SKY_CALCIO", "")
-URL_SKY_ARENA = os.getenv("URL_SKY_ARENA", "")
-URL_SKY_252 = os.getenv("URL_SKY_252", "")
-URL_SKY_253 = os.getenv("URL_SKY_253", "")
-URL_SKY_254 = os.getenv("URL_SKY_254", "")
-URL_SKY_255 = os.getenv("URL_SKY_255", "")
+URL_SKY_CALCIO_1 = os.getenv("URL_SKY_CALCIO_1", "")
+URL_SKY_CALCIO_2 = os.getenv("URL_SKY_CALCIO_2", "")
+URL_SKY_CALCIO_3 = os.getenv("URL_SKY_CALCIO_3", "")
+URL_SKY_CALCIO_4 = os.getenv("URL_SKY_CALCIO_4", "")
 
 URL_COMPETIZIONI = {
     "serie a": URL_SERIE_A,
@@ -33,14 +32,21 @@ URL_COMPETIZIONI = {
     "conference league": URL_CONFERENCE_LEAGUE,
 }
 
+# Mappa canale Sky → URL specifico.
+# Includiamo sia il nome "Calcio N" sia il nome numerico "Sky Sport NNN"
+# perché Sofascore/Crawlora può usare l'una o l'altra etichetta.
 MAPPA_CANALI_SKY = {
     "Sky Sport Uno": URL_SKY_UNO,
     "Sky Sport Calcio": URL_SKY_CALCIO,
-    "Sky Sport Arena": URL_SKY_ARENA,
-    "Sky Sport 252": URL_SKY_252,
-    "Sky Sport 253": URL_SKY_253,
-    "Sky Sport 254": URL_SKY_254,
-    "Sky Sport 255": URL_SKY_255,
+    "Sky Sport Calcio 1": URL_SKY_CALCIO_1,
+    "Sky Sport 251": URL_SKY_CALCIO_1,
+    "Sky Sport Calcio 2": URL_SKY_CALCIO_2,
+    "Sky Sport 252": URL_SKY_CALCIO_2,
+    "Sky Sport Calcio 3": URL_SKY_CALCIO_3,
+    "Sky Sport 253": URL_SKY_CALCIO_3,
+    "Sky Sport Calcio 4": URL_SKY_CALCIO_4,
+    "Sky Sport 254": URL_SKY_CALCIO_4,
+    # 255 non trasmesso dal sito: volutamente assente.
 }
 
 # Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
@@ -60,11 +66,10 @@ def avvisa_url_mancanti():
         "URL_FALLBACK": URL_FALLBACK,
         "URL_SKY_UNO": URL_SKY_UNO,
         "URL_SKY_CALCIO": URL_SKY_CALCIO,
-        "URL_SKY_ARENA": URL_SKY_ARENA,
-        "URL_SKY_252": URL_SKY_252,
-        "URL_SKY_253": URL_SKY_253,
-        "URL_SKY_254": URL_SKY_254,
-        "URL_SKY_255": URL_SKY_255,
+        "URL_SKY_CALCIO_1": URL_SKY_CALCIO_1,
+        "URL_SKY_CALCIO_2": URL_SKY_CALCIO_2,
+        "URL_SKY_CALCIO_3": URL_SKY_CALCIO_3,
+        "URL_SKY_CALCIO_4": URL_SKY_CALCIO_4,
     }
     for nome, valore in attesi.items():
         if not valore:
@@ -122,7 +127,6 @@ def url_sky_per_evento(event_id, competizione):
 
 
 def determina_destinazione(competizione, data_dt, event_id=None):
-    """Restituisce tipo/url/messaggio per il redirect e 'servizio' informativo."""
     comp = competizione.lower()
 
     if "serie a" in comp:
@@ -173,7 +177,6 @@ def determina_destinazione(competizione, data_dt, event_id=None):
 
 
 def scarica_logo(team_id, team_name):
-    """Scarica il logo di una squadra e restituisce il percorso locale."""
     if not team_id:
         return ""
     filename = f"team_{team_id}.png"

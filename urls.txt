@@ -1,0 +1,13 @@
+Serie A - DAZN - 877
+Fallback Champions - google inter
+Fallback Europa - google inter
+Fallback Conference - google inter
+Fallback Generico - google inter
+Sky Sport Uno - 881
+Sky Calcio - 870
+Sky Sport Arena - 462
+Sky Calcio 1 (251) - 871
+Sky Calcio 2 (252) - 872
+Sky Calcio 3 (253) - 873
+Sky Calcio 4 (254) - 874
+Sky Sport F1 - 577

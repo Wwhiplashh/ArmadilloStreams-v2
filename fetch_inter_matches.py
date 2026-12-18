@@ -20,6 +20,7 @@ URL_FALLBACK = os.getenv("URL_FALLBACK", "")
 
 URL_SKY_UNO = os.getenv("URL_SKY_UNO", "")
 URL_SKY_CALCIO = os.getenv("URL_SKY_CALCIO", "")
+URL_SKY_ARENA = os.getenv("URL_SKY_ARENA", "")
 URL_SKY_CALCIO_1 = os.getenv("URL_SKY_CALCIO_1", "")
 URL_SKY_CALCIO_2 = os.getenv("URL_SKY_CALCIO_2", "")
 URL_SKY_CALCIO_3 = os.getenv("URL_SKY_CALCIO_3", "")
@@ -38,6 +39,7 @@ URL_COMPETIZIONI = {
 MAPPA_CANALI_SKY = {
     "Sky Sport Uno": URL_SKY_UNO,
     "Sky Sport Calcio": URL_SKY_CALCIO,
+    "Sky Sport Arena": URL_SKY_ARENA,
     "Sky Sport Calcio 1": URL_SKY_CALCIO_1,
     "Sky Sport 251": URL_SKY_CALCIO_1,
     "Sky Sport Calcio 2": URL_SKY_CALCIO_2,
@@ -66,6 +68,7 @@ def avvisa_url_mancanti():
         "URL_FALLBACK": URL_FALLBACK,
         "URL_SKY_UNO": URL_SKY_UNO,
         "URL_SKY_CALCIO": URL_SKY_CALCIO,
+        "URL_SKY_ARENA": URL_SKY_ARENA,
         "URL_SKY_CALCIO_1": URL_SKY_CALCIO_1,
         "URL_SKY_CALCIO_2": URL_SKY_CALCIO_2,
         "URL_SKY_CALCIO_3": URL_SKY_CALCIO_3,

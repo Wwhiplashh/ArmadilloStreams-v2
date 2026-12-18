@@ -37,6 +37,7 @@ jobs:
           URL_FALLBACK: ${{ secrets.URL_FALLBACK }}
           URL_SKY_UNO: ${{ secrets.URL_SKY_UNO }}
           URL_SKY_CALCIO: ${{ secrets.URL_SKY_CALCIO }}
+          URL_SKY_ARENA: ${{ secrets.URL_SKY_ARENA }}
           URL_SKY_CALCIO_1: ${{ secrets.URL_SKY_CALCIO_1 }}
           URL_SKY_CALCIO_2: ${{ secrets.URL_SKY_CALCIO_2 }}
           URL_SKY_CALCIO_3: ${{ secrets.URL_SKY_CALCIO_3 }}

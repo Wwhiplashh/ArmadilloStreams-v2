@@ -1,21 +1,5 @@
 [
   {
-    "event_id": 16285135,
-    "startTimestamp": 1797623100,
-    "startIso": "2026-12-18T19:45:00+00:00",
-    "home_team": "Lecce",
-    "away_team": "Inter",
-    "home_logo": "logos/team_2689.png",
-    "away_logo": "logos/team_2697.png",
-    "competizione": "Serie A",
-    "destinazione": {
-      "tipo": "sito",
-      "servizio": "DAZN",
-      "url": "https://dlhd.pk/stream/stream-877.php",
-      "messaggio": ""
-    }
-  },
-  {
     "event_id": 17267085,
     "startTimestamp": 1797969600,
     "startIso": "2026-12-22T20:00:00+00:00",

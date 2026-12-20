@@ -15,6 +15,9 @@ concurrency:
 jobs:
   update-results:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Danilo
     steps:
       - uses: actions/checkout@v4
 

@@ -5,11 +5,12 @@ const MARGINE_MS = 0;
 const DURATA_CALCIO = 3 * 60 * 60; // 3 ore (in secondi)
 const DURATA_REDIRECT = 5; // secondi di countdown prima del redirect
 const TOLLERANZA_F1 = 30 * 60; // secondi di tolleranza post-fine (se risultati assenti)
+const DURATA_MIN_SPLASH = 1800; // ms minimi di permanenza dello splash
 
 // =====================================================
 // ELEMENTI
 // =====================================================
-const elStato = document.getElementById("stato");
+const elSplash = document.getElementById("splash");
 const elErrore = document.getElementById("errore");
 const elErrDettaglio = document.getElementById("errore-dettaglio");
 const elGriglia = document.getElementById("griglia");
@@ -70,8 +71,6 @@ function nomeEvento(evento) {
   return `${evento.sessione} · ${evento.gp}`;
 }
 
-// Heuristic F1 "in corso": tempo reale O tolleranza post-fine se i risultati
-// non sono ancora pubblicati. Stessa logica di _sessione_in_corso in Python.
 function sessioneF1InCorso(s, adessoSecondi) {
   const durata = s.durata || 2 * 60 * 60;
   const fine = s.startTimestamp + durata;
@@ -81,6 +80,14 @@ function sessioneF1InCorso(s, adessoSecondi) {
     return true;
   }
   return false;
+}
+
+function nascondiSplash() {
+  if (!elSplash) return;
+  elSplash.classList.add("nascosto");
+  setTimeout(() => {
+    elSplash.remove();
+  }, 600);
 }
 
 // =====================================================
@@ -177,8 +184,6 @@ function mostraPulsanteSecondario(evento) {
   document.body.appendChild(box);
 }
 
-// Controlla se uno degli eventi mostrati è in corso (tempo reale) e, se sì,
-// avvia il modale con priorità Inter. Chiamata da init() e dal tick ogni secondo.
 function forseAvviaRedirectAutomatico() {
   if (redirectEffettuato || modaleRedirectAperto) return;
 
@@ -212,6 +217,8 @@ function forseAvviaRedirectAutomatico() {
 // INIT
 // =====================================================
 async function init() {
+  const inizio = Date.now();
+
   try {
     const [calcio, f1] = await Promise.all([
       fetch("calendar.json?t=" + Date.now()).then(r => r.json()),
@@ -235,7 +242,6 @@ async function init() {
       daMostrareF1 = f1.find(s => s.startTimestamp > adessoSecondi);
     }
 
-    // Salva gli eventi mostrati per il controllo periodico del redirect
     eventiMostrati.inter = daMostrareInter || null;
     eventiMostrati.f1 = daMostrareF1 || null;
 
@@ -270,17 +276,23 @@ async function init() {
       elCardF1.innerHTML = `<p class="nota info">Nessuna sessione in programma</p>`;
     }
 
-    elStato.hidden = true;
     elGriglia.hidden = false;
 
-    avviaTuttiCountdown();
+    // Attesa minima dello splash
+    const trascorso = Date.now() - inizio;
+    const attesa = Math.max(0, DURATA_MIN_SPLASH - trascorso);
+    if (attesa > 0) {
+      await new Promise(r => setTimeout(r, attesa));
+    }
 
-    // Controllo immediato all'apertura pagina
+    nascondiSplash();
+
+    avviaTuttiCountdown();
     forseAvviaRedirectAutomatico();
 
   } catch (err) {
     console.error(err);
-    elStato.hidden = true;
+    nascondiSplash();
     elErrore.hidden = false;
     elErrDettaglio.textContent = err.message;
   }
@@ -392,7 +404,6 @@ function renderCardF1(s, ultimiRisultati) {
 // =====================================================
 function avviaTuttiCountdown() {
   function tick() {
-    // Controlla se un evento è entrato in corso mentre la pagina era aperta
     forseAvviaRedirectAutomatico();
 
     const adesso = Date.now();
@@ -412,7 +423,6 @@ function avviaTuttiCountdown() {
         el.textContent = formattaCountdown(ts);
         statoElementi.set(el, "attesa");
       } else if (adesso < ts + durata) {
-        // In corso (tempo reale)
         if (url) {
           if (statoPrecedente !== "bottone") {
             el.innerHTML = `<button class="btn-guarda">Guarda ora</button>`;
@@ -428,8 +438,6 @@ function avviaTuttiCountdown() {
           }
         }
       } else if (isF1 && !conclusa && adesso < ts + durata + TOLLERANZA_F1 * 1000) {
-        // Tolleranza post-fine: sessione finita ma risultati non ancora
-        // pubblicati → mostra "in corso" invece di "terminato".
         if (statoPrecedente !== "in-corso") {
           el.textContent = "in corso";
           statoElementi.set(el, "in-corso");

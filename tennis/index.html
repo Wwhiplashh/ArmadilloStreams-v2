@@ -3,37 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prossimi eventi sportivi</title>
+  <title>Prossimi match tennis</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app">
 
-    <!-- Stato di caricamento -->
-    <div id="stato" class="stato">
-      <div class="spinner"></div>
-      <p>Caricamento...</p>
+  <div id="splash" class="splash" aria-hidden="true">
+    <img src="logo.png" alt="Armadillo Interactive" class="splash-logo">
+    <div class="splash-bar" role="progressbar" aria-label="Caricamento in corso">
+      <div class="splash-bar-fill"></div>
     </div>
+    <p class="splash-testo">Caricamento match...</p>
+  </div>
 
-    <!-- Griglia con le due card -->
+  <main id="app">
     <div id="griglia" class="griglia-eventi" hidden>
 
-      <section id="sezione-inter" class="sezione">
-        <div id="card-inter" class="card"></div>
+      <section id="sezione-atp" class="sezione">
+        <div id="card-atp" class="card"></div>
       </section>
 
-      <section id="sezione-f1" class="sezione">
-        <div id="card-f1" class="card"></div>
+      <section id="sezione-wta" class="sezione">
+        <div id="card-wta" class="card"></div>
       </section>
 
     </div>
 
-    <!-- Errore -->
     <div id="errore" class="errore" hidden>
-      <p>😕 Impossibile caricare gli eventi.</p>
+      <p>😕 Impossibile caricare i match.</p>
       <p id="errore-dettaglio"></p>
     </div>
-
   </main>
 
   <script src="script.js"></script>

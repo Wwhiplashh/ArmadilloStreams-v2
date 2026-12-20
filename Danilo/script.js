@@ -6,6 +6,7 @@ const DURATA_CALCIO = 3 * 60 * 60; // 3 ore (in secondi)
 const DURATA_REDIRECT = 5; // secondi di countdown prima del redirect
 const TOLLERANZA_F1 = 30 * 60; // secondi di tolleranza post-fine (se risultati assenti)
 const DURATA_MIN_SPLASH = 1800; // ms minimi di permanenza dello splash
+const DURATA_FADE_SPLASH = 600; // ms del fade-out (allineato alla transizione CSS)
 
 // =====================================================
 // ELEMENTI
@@ -19,13 +20,8 @@ const elCardF1 = document.getElementById("card-f1");
 
 const statoElementi = new WeakMap();
 
-// Se true, il redirect automatico è già stato fatto (o annullato)
 let redirectEffettuato = false;
-
-// True mentre il modale di redirect è aperto (evita modali duplicati)
 let modaleRedirectAperto = false;
-
-// Eventi attualmente mostrati nelle due card (usati dal tick per il redirect)
 let eventiMostrati = { inter: null, f1: null };
 
 // =====================================================
@@ -82,12 +78,16 @@ function sessioneF1InCorso(s, adessoSecondi) {
   return false;
 }
 
+// Ritorna una Promise risolta quando lo splash è stato rimosso dal DOM
 function nascondiSplash() {
-  if (!elSplash) return;
-  elSplash.classList.add("nascosto");
-  setTimeout(() => {
-    elSplash.remove();
-  }, 600);
+  if (!elSplash) return Promise.resolve();
+  return new Promise((resolve) => {
+    elSplash.classList.add("nascosto");
+    setTimeout(() => {
+      elSplash.remove();
+      resolve();
+    }, DURATA_FADE_SPLASH);
+  });
 }
 
 // =====================================================
@@ -285,14 +285,17 @@ async function init() {
       await new Promise(r => setTimeout(r, attesa));
     }
 
-    nascondiSplash();
+    // Aspetta che lo splash sia completamente svanito prima di avviare
+    // countdown e redirect automatico (così il modale non resta coperto
+    // durante il fade-out e i 5s sono tutti visibili).
+    await nascondiSplash();
 
     avviaTuttiCountdown();
     forseAvviaRedirectAutomatico();
 
   } catch (err) {
     console.error(err);
-    nascondiSplash();
+    await nascondiSplash();
     elErrore.hidden = false;
     elErrDettaglio.textContent = err.message;
   }

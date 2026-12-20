@@ -48,7 +48,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 28px;
   padding: 24px;
   transition: opacity 0.5s ease, visibility 0.5s ease;
 }
@@ -60,17 +60,17 @@ body {
 }
 
 .splash-logo {
-  width: min(320px, 76vw);
-  max-height: 46vh;
+  width: min(560px, 82vw);
+  max-height: 54vh;
   object-fit: contain;
-  border-radius: 18px;
-  box-shadow: 0 14px 40px rgba(140, 100, 20, 0.22);
+  border-radius: 22px;
+  box-shadow: 0 20px 55px rgba(140, 100, 20, 0.28);
   animation: splashFloat 2.4s ease-in-out infinite;
 }
 
 .splash-bar {
-  width: min(220px, 60vw);
-  height: 6px;
+  width: min(320px, 64vw);
+  height: 7px;
   border-radius: 999px;
   background: #EAD9B4;
   overflow: hidden;
@@ -78,14 +78,14 @@ body {
 
 .splash-bar-fill {
   height: 100%;
-  width: 40%;
+  width: 42%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--oro) 0%, var(--oro-scuro) 100%);
+  background: linear-gradient(90deg, var(--oro) 0%, var(--oro-scuro) 50%, var(--oro) 100%);
   animation: splashBar 1.3s ease-in-out infinite;
 }
 
 .splash-testo {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--testo-tenue);
   letter-spacing: 0.03em;
@@ -97,8 +97,8 @@ body {
 }
 
 @keyframes splashBar {
-  0% { transform: translateX(-110%); }
-  100% { transform: translateX(280%); }
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -438,6 +438,19 @@ body {
    RESPONSIVE — TABLET
    ===================================================== */
 @media (min-width: 720px) {
+  .splash-logo {
+    width: min(680px, 72vw);
+    max-height: 58vh;
+    border-radius: 24px;
+  }
+  .splash-bar {
+    width: min(360px, 48vw);
+    height: 8px;
+  }
+  .splash-testo {
+    font-size: 1.05rem;
+  }
+
   .card {
     padding: 32px 26px;
   }
@@ -467,6 +480,19 @@ body {
    RESPONSIVE — DESKTOP
    ===================================================== */
 @media (min-width: 1100px) {
+  .splash-logo {
+    width: min(820px, 56vw);
+    max-height: 62vh;
+    border-radius: 26px;
+  }
+  .splash-bar {
+    width: min(420px, 36vw);
+    height: 8px;
+  }
+  .splash-testo {
+    font-size: 1.15rem;
+  }
+
   #app { max-width: 1200px; }
 
   .card {
@@ -493,9 +519,15 @@ body {
   .card .squadre,
   .card .f1-header { min-height: 200px; }
   .griglia-eventi { gap: 36px; }
+}
 
+/* =====================================================
+   RESPONSIVE — SCHERMI MOLTO LARGHI
+   ===================================================== */
+@media (min-width: 1600px) {
   .splash-logo {
-    width: min(400px, 40vw);
+    width: min(960px, 54vw);
+    max-height: 64vh;
   }
 }
 

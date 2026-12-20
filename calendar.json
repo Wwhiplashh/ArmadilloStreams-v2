@@ -1,8 +1,24 @@
 [
   {
+    "event_id": 17267085,
+    "startTimestamp": 1797969600,
+    "startIso": "2026-12-22T20:00:00+00:00",
+    "home_team": "Inter",
+    "away_team": "Lazio",
+    "home_logo": "logos/team_2697.png",
+    "away_logo": "logos/team_2699.png",
+    "competizione": "Super Cup",
+    "destinazione": {
+      "tipo": "tv",
+      "servizio": "Mediaset",
+      "url": "",
+      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+    }
+  },
+  {
     "event_id": 16285142,
     "startTimestamp": 1798975800,
-    "startIso": "2026-12-20T01:00:00+00:00",
+    "startIso": "2027-01-03T11:30:00+00:00",
     "home_team": "Inter",
     "away_team": "Sassuolo",
     "home_logo": "logos/team_2697.png",

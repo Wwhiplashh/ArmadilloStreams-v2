@@ -7,13 +7,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app">
 
-    <!-- Stato di caricamento -->
-    <div id="stato" class="stato">
-      <div class="spinner"></div>
-      <p>Caricamento...</p>
+  <!-- Splash screen iniziale -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <img src="logo.png" alt="Armadillo Interactive" class="splash-logo">
+    <div class="splash-bar" role="progressbar" aria-label="Caricamento in corso">
+      <div class="splash-bar-fill"></div>
     </div>
+    <p class="splash-testo">Caricamento eventi...</p>
+  </div>
+
+  <main id="app">
 
     <!-- Griglia con le due card -->
     <div id="griglia" class="griglia-eventi" hidden>

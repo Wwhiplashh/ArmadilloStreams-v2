@@ -60,9 +60,10 @@ body {
 }
 
 .splash-logo {
-  width: min(560px, 82vw);
+  width: auto;
+  height: auto;
+  max-width: min(560px, 82vw);
   max-height: 54vh;
-  object-fit: contain;
   border-radius: 22px;
   box-shadow: 0 20px 55px rgba(140, 100, 20, 0.28);
   animation: splashFloat 2.4s ease-in-out infinite;
@@ -439,7 +440,7 @@ body {
    ===================================================== */
 @media (min-width: 720px) {
   .splash-logo {
-    width: min(680px, 72vw);
+    max-width: min(680px, 72vw);
     max-height: 58vh;
     border-radius: 24px;
   }
@@ -481,7 +482,7 @@ body {
    ===================================================== */
 @media (min-width: 1100px) {
   .splash-logo {
-    width: min(820px, 56vw);
+    max-width: min(820px, 56vw);
     max-height: 62vh;
     border-radius: 26px;
   }
@@ -526,7 +527,7 @@ body {
    ===================================================== */
 @media (min-width: 1600px) {
   .splash-logo {
-    width: min(960px, 54vw);
+    max-width: min(960px, 54vw);
     max-height: 64vh;
   }
 }

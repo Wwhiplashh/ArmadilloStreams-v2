@@ -43,7 +43,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  align-items: start;   /* le card NON vengono allungate a vicenda */
+  align-items: stretch;   /* card della stessa altezza */
 }
 
 .sezione {
@@ -235,6 +235,11 @@ body {
   background: #E8EFFA;
   border-color: #B8C8E8;
   color: #2F5A9C;
+}
+
+/* Se la card contiene solo la nota (es. nessuna sessione), centrala */
+.card > .nota.info:only-child {
+  margin: auto 0;
 }
 
 /* =====================================================

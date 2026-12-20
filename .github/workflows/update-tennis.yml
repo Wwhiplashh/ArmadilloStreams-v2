@@ -1,0 +1,57 @@
+name: Aggiorna calendario tennis
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-tennis
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tennis
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Installa requests
+        run: pip install requests
+
+      - name: Genera calendario tennis
+        run: python fetch_tennis.py
+        env:
+          LIVETENNISAPI_KEY: ${{ secrets.LIVETENNISAPI_KEY }}
+          URL_SKY_TENNIS: ${{ secrets.URL_SKY_TENNIS }}
+          URL_EUROSPORT_TENNIS: ${{ secrets.URL_EUROSPORT_TENNIS }}
+          URL_TENNIS: ${{ secrets.URL_TENNIS }}
+
+      - name: Commit e push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add calendar_tennis.json
+          git diff --staged --quiet || git commit -m "Aggiorna calendario tennis"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "Push riuscito al tentativo $attempt"
+              break
+            fi
+            if [ "$attempt" = "3" ]; then
+              echo "::error::Push fallito dopo 3 tentativi"
+              exit 1
+            fi
+            echo "Push rifiutato, pull --rebase e riprovo ($attempt/3)..."
+            git pull --rebase origin main
+            sleep $((attempt * 2))
+          done

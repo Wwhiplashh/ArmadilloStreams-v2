@@ -17,7 +17,15 @@ const elCardInter = document.getElementById("card-inter");
 const elCardF1 = document.getElementById("card-f1");
 
 const statoElementi = new WeakMap();
+
+// Se true, il redirect automatico è già stato fatto (o annullato)
 let redirectEffettuato = false;
+
+// True mentre il modale di redirect è aperto (evita modali duplicati)
+let modaleRedirectAperto = false;
+
+// Eventi attualmente mostrati nelle due card (usati dal tick per il redirect)
+let eventiMostrati = { inter: null, f1: null };
 
 // =====================================================
 // UTILS
@@ -82,7 +90,9 @@ function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
   if (!eventoPrioritario || !eventoPrioritario.destinazione) return;
   const dest = eventoPrioritario.destinazione;
   if (dest.tipo !== "sito" || !dest.url) return;
-  if (redirectEffettuato) return;
+  if (redirectEffettuato || modaleRedirectAperto) return;
+
+  modaleRedirectAperto = true;
 
   const overlay = document.createElement("div");
   overlay.id = "overlay-redirect";
@@ -127,6 +137,7 @@ function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
     if (secondi <= 0) {
       clearInterval(interval);
       redirectEffettuato = true;
+      modaleRedirectAperto = false;
       window.location.href = dest.url;
     }
   }, 1000);
@@ -134,6 +145,7 @@ function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
   document.getElementById("annulla-redirect").addEventListener("click", () => {
     clearInterval(interval);
     redirectEffettuato = true;
+    modaleRedirectAperto = false;
     overlay.remove();
 
     if (eventoSecondario && eventoSecondario.destinazione?.url) {
@@ -165,6 +177,37 @@ function mostraPulsanteSecondario(evento) {
   document.body.appendChild(box);
 }
 
+// Controlla se uno degli eventi mostrati è in corso (tempo reale) e, se sì,
+// avvia il modale con priorità Inter. Chiamata da init() e dal tick ogni secondo.
+function forseAvviaRedirectAutomatico() {
+  if (redirectEffettuato || modaleRedirectAperto) return;
+
+  const adesso = Date.now() / 1000;
+  const eventiInCorso = [];
+
+  if (eventiMostrati.inter) {
+    const p = eventiMostrati.inter;
+    if (p.startTimestamp <= adesso && adesso < p.startTimestamp + DURATA_CALCIO) {
+      eventiInCorso.push({ tipo: "inter", evento: p });
+    }
+  }
+
+  if (eventiMostrati.f1) {
+    const s = eventiMostrati.f1;
+    const durata = s.durata || 2 * 60 * 60;
+    if (s.startTimestamp <= adesso && adesso < s.startTimestamp + durata) {
+      eventiInCorso.push({ tipo: "f1", evento: s });
+    }
+  }
+
+  if (eventiInCorso.length === 0) return;
+
+  avviaRedirectConCountdown(
+    eventiInCorso[0].evento,
+    eventiInCorso[1]?.evento || null
+  );
+}
+
 // =====================================================
 // INIT
 // =====================================================
@@ -191,6 +234,10 @@ async function init() {
     if (!daMostrareF1) {
       daMostrareF1 = f1.find(s => s.startTimestamp > adessoSecondi);
     }
+
+    // Salva gli eventi mostrati per il controllo periodico del redirect
+    eventiMostrati.inter = daMostrareInter || null;
+    eventiMostrati.f1 = daMostrareF1 || null;
 
     // --- F1: ultima sessione conclusa CON risultati Ferrari ---
     let ultimiRisultatiF1 = null;
@@ -228,29 +275,8 @@ async function init() {
 
     avviaTuttiCountdown();
 
-    // --- Redirect automatico con priorità Inter ---
-    const interInCorso = daMostrareInter &&
-      daMostrareInter.startTimestamp <= adessoSecondi &&
-      adessoSecondi < daMostrareInter.startTimestamp + DURATA_CALCIO;
-
-    // Per il redirect F1 usiamo il tempo reale (non la tolleranza):
-    // se la sessione è finita, non ha senso mandare l'utente in diretta.
-    const f1InCorso = daMostrareF1 && (() => {
-      const durata = daMostrareF1.durata || 2 * 60 * 60;
-      return daMostrareF1.startTimestamp <= adessoSecondi &&
-             adessoSecondi < daMostrareF1.startTimestamp + durata;
-    })();
-
-    const eventiInCorso = [];
-    if (interInCorso) eventiInCorso.push({ tipo: "inter", evento: daMostrareInter });
-    if (f1InCorso) eventiInCorso.push({ tipo: "f1", evento: daMostrareF1 });
-
-    if (eventiInCorso.length > 0) {
-      avviaRedirectConCountdown(
-        eventiInCorso[0].evento,
-        eventiInCorso[1]?.evento || null
-      );
-    }
+    // Controllo immediato all'apertura pagina
+    forseAvviaRedirectAutomatico();
 
   } catch (err) {
     console.error(err);
@@ -366,6 +392,9 @@ function renderCardF1(s, ultimiRisultati) {
 // =====================================================
 function avviaTuttiCountdown() {
   function tick() {
+    // Controlla se un evento è entrato in corso mentre la pagina era aperta
+    forseAvviaRedirectAutomatico();
+
     const adesso = Date.now();
     const elementi = Array.from(document.querySelectorAll("[data-ts]"));
 
@@ -376,7 +405,6 @@ function avviaTuttiCountdown() {
       const diff = ts - adesso;
       const statoPrecedente = statoElementi.get(el) || "";
 
-      // data-conclusa è presente solo sui countdown F1 (renderCardF1).
       const isF1 = el.dataset.conclusa !== undefined;
       const conclusa = el.dataset.conclusa === "true";
 

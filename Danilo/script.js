@@ -23,6 +23,7 @@ const statoElementi = new WeakMap();
 let redirectEffettuato = false;
 let modaleRedirectAperto = false;
 let eventiMostrati = { inter: null, f1: null };
+let splashFinito = false; // impedisce al redirect di partire mentre lo splash è ancora visibile
 
 // =====================================================
 // UTILS
@@ -76,6 +77,29 @@ function sessioneF1InCorso(s, adessoSecondi) {
     return true;
   }
   return false;
+}
+
+// Attende il caricamento di tutte le immagini dentro un contenitore
+function attendiImmagini(container) {
+  if (!container) return Promise.resolve();
+  const imgs = Array.from(container.querySelectorAll("img"));
+  return Promise.all(imgs.map((img) => {
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
+    });
+  }));
+}
+
+// Attende font, immagini e un paio di frame di paint, così la griglia è
+// già completamente disegnata dietro lo splash prima del fade-out.
+async function attendiRisorse(container) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
+  await attendiImmagini(container);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
 // Ritorna una Promise risolta quando lo splash è stato rimosso dal DOM
@@ -185,6 +209,7 @@ function mostraPulsanteSecondario(evento) {
 }
 
 function forseAvviaRedirectAutomatico() {
+  if (!splashFinito) return;
   if (redirectEffettuato || modaleRedirectAperto) return;
 
   const adesso = Date.now() / 1000;
@@ -278,6 +303,13 @@ async function init() {
 
     elGriglia.hidden = false;
 
+    // Riempie subito i countdown dietro lo splash (il redirect è bloccato
+    // da splashFinito = false finché lo splash non viene rimosso).
+    avviaTuttiCountdown();
+
+    // Aspetta font, loghi e paint: la griglia è pronta PRIMA del fade.
+    await attendiRisorse(elGriglia);
+
     // Attesa minima dello splash
     const trascorso = Date.now() - inizio;
     const attesa = Math.max(0, DURATA_MIN_SPLASH - trascorso);
@@ -285,12 +317,11 @@ async function init() {
       await new Promise(r => setTimeout(r, attesa));
     }
 
-    // Aspetta che lo splash sia completamente svanito prima di avviare
-    // countdown e redirect automatico (così il modale non resta coperto
-    // durante il fade-out e i 5s sono tutti visibili).
+    // Fade-out e rimozione dello splash
     await nascondiSplash();
 
-    avviaTuttiCountdown();
+    // Da qui in poi è consentito il redirect automatico
+    splashFinito = true;
     forseAvviaRedirectAutomatico();
 
   } catch (err) {
@@ -407,7 +438,7 @@ function renderCardF1(s, ultimiRisultati) {
 // =====================================================
 function avviaTuttiCountdown() {
   function tick() {
-    forseAvviaRedirectAutomatico();
+    if (splashFinito) forseAvviaRedirectAutomatico();
 
     const adesso = Date.now();
     const elementi = Array.from(document.querySelectorAll("[data-ts]"));

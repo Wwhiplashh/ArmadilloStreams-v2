@@ -14,6 +14,7 @@ const statoElementi = new WeakMap();
 let redirectEffettuato = false;
 let modaleRedirectAperto = false;
 let eventiMostrati = { atp: null, wta: null };
+let splashFinito = false;
 
 function formattaCountdown(tsMs) {
   const diff = tsMs - Date.now();
@@ -30,7 +31,7 @@ function formattaDataOra(tsSecondi) {
   const d = new Date(tsSecondi * 1000);
   const dataStr = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
   const oraStr = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-  return `${dataStr.charAt(0).toUpperCase() + dataStr.slice(1)} ${oraStr}`;
+  return `${dataStr.charAt(0).toUpperCase() + dataStr.slice(1)} ore ${oraStr}`;
 }
 
 function nomeEvento(m) {
@@ -42,6 +43,26 @@ function matchInCorso(m, adessoSecondi) {
   if (m.status === "live") return true;
   if (m.startTimestamp && m.startTimestamp <= adessoSecondi && adessoSecondi < m.startTimestamp + DURATA_TENNIS) return true;
   return false;
+}
+
+function attendiImmagini(container) {
+  if (!container) return Promise.resolve();
+  const imgs = Array.from(container.querySelectorAll("img"));
+  return Promise.all(imgs.map((img) => {
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
+    });
+  }));
+}
+
+async function attendiRisorse(container) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
+  await attendiImmagini(container);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
 function nascondiSplash() {
@@ -115,6 +136,7 @@ function mostraPulsanteSecondario(evento) {
 }
 
 function forseAvviaRedirectAutomatico() {
+  if (!splashFinito) return;
   if (redirectEffettuato || modaleRedirectAperto) return;
   const adesso = Date.now() / 1000;
   const eventiInCorso = [];
@@ -160,12 +182,17 @@ async function init() {
 
     elGriglia.hidden = false;
 
+    avviaTuttiCountdown();
+
+    await attendiRisorse(elGriglia);
+
     const trascorso = Date.now() - inizio;
     const attesa = Math.max(0, DURATA_MIN_SPLASH - trascorso);
     if (attesa > 0) await new Promise((r) => setTimeout(r, attesa));
 
     await nascondiSplash();
-    avviaTuttiCountdown();
+
+    splashFinito = true;
     forseAvviaRedirectAutomatico();
   } catch (err) {
     console.error(err);
@@ -210,7 +237,7 @@ function renderCardTennis(m, label) {
 
 function avviaTuttiCountdown() {
   function tick() {
-    forseAvviaRedirectAutomatico();
+    if (splashFinito) forseAvviaRedirectAutomatico();
     const adesso = Date.now();
     const elementi = Array.from(document.querySelectorAll("[data-ts]"));
 

@@ -1,494 +1,575 @@
-// =====================================================
-// CONFIGURAZIONE
-// =====================================================
-const MARGINE_MS = 0;
-const DURATA_CALCIO = 3 * 60 * 60; // 3 ore (in secondi)
-const DURATA_REDIRECT = 5; // secondi di countdown prima del redirect
-const TOLLERANZA_F1 = 30 * 60; // secondi di tolleranza post-fine (se risultati assenti)
-const DURATA_MIN_SPLASH = 1800; // ms minimi di permanenza dello splash
-const DURATA_FADE_SPLASH = 600; // ms del fade-out (allineato alla transizione CSS)
+/* =====================================================
+   RESET E VARIABILI
+   ===================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-// =====================================================
-// ELEMENTI
-// =====================================================
-const elSplash = document.getElementById("splash");
-const elErrore = document.getElementById("errore");
-const elErrDettaglio = document.getElementById("errore-dettaglio");
-const elGriglia = document.getElementById("griglia");
-const elCardInter = document.getElementById("card-inter");
-const elCardF1 = document.getElementById("card-f1");
+:root {
+  --oro: #D4A017;
+  --oro-scuro: #A67C00;
+  --oro-chiaro: #F5E6C8;
+  --rosso: #C8392B;
+  --rosso-chiaro: #FAE0DC;
 
-const statoElementi = new WeakMap();
+  --sfondo: #FBF6EC;
+  --card-bg: #FFFFFF;
+  --card-border: #EDE3D0;
 
-let redirectEffettuato = false;
-let modaleRedirectAperto = false;
-let eventiMostrati = { inter: null, f1: null };
-let splashFinito = false; // impedisce al redirect di partire mentre lo splash è ancora visibile
+  --testo: #2C1E0F;
+  --testo-tenue: #7A6854;
 
-// =====================================================
-// UTILS
-// =====================================================
-function formattaCountdown(tsMs) {
-  const diff = tsMs - Date.now();
-  if (diff <= 0) return "in corso";
+  --ombra-card: 0 10px 30px rgba(180, 140, 60, 0.12);
+}
 
-  const g = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const m = Math.floor((diff / (1000 * 60)) % 60);
-  const s = Math.floor((diff / 1000) % 60);
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--sfondo);
+  color: var(--testo);
+  min-height: 100vh;
+  padding: 32px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  if (g > 0) {
-    return `${g}g ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
+#app {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* =====================================================
+   SPLASH SCREEN
+   ===================================================== */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle at 50% 35%, #FFF9EC 0%, var(--sfondo) 55%, #F3E7CE 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.splash.nascosto {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: auto;
+  height: auto;
+  max-width: min(560px, 82vw);
+  max-height: 54vh;
+  border-radius: 22px;
+  box-shadow: 0 20px 55px rgba(140, 100, 20, 0.28);
+  animation: splashFloat 2.4s ease-in-out infinite;
+}
+
+.splash-bar {
+  width: min(320px, 64vw);
+  height: 7px;
+  border-radius: 999px;
+  background: #EAD9B4;
+  overflow: hidden;
+}
+
+.splash-bar-fill {
+  height: 100%;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--oro) 0%, var(--oro-scuro) 50%, var(--oro) 100%);
+  animation: splashBar 1.3s ease-in-out infinite;
+}
+
+.splash-testo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--testo-tenue);
+  letter-spacing: 0.03em;
+}
+
+@keyframes splashFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.015); }
+}
+
+@keyframes splashBar {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-bar-fill {
+    animation: none;
   }
-  return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
-}
-
-function formattaDataOra(tsSecondi) {
-  const data = new Date(tsSecondi * 1000);
-
-  const dataStr = data.toLocaleDateString("it-IT", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-
-  const oraStr = data.toLocaleTimeString("it-IT", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  const dataCap = dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
-  return `${dataCap} ore ${oraStr}`;
-}
-
-function nomeEvento(evento) {
-  if (evento.competizione) {
-    return `${evento.home_team} – ${evento.away_team}`;
-  }
-  return `${evento.sessione} · ${evento.gp}`;
-}
-
-function sessioneF1InCorso(s, adessoSecondi) {
-  const durata = s.durata || 2 * 60 * 60;
-  const fine = s.startTimestamp + durata;
-  if (s.startTimestamp <= adessoSecondi && adessoSecondi < fine) return true;
-  const haRisultati = s.risultatiFerrari && s.risultatiFerrari.length > 0;
-  if (fine <= adessoSecondi && adessoSecondi < fine + TOLLERANZA_F1 && !haRisultati) {
-    return true;
-  }
-  return false;
-}
-
-// Attende il caricamento di tutte le immagini dentro un contenitore
-function attendiImmagini(container) {
-  if (!container) return Promise.resolve();
-  const imgs = Array.from(container.querySelectorAll("img"));
-  return Promise.all(imgs.map((img) => {
-    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-    return new Promise((resolve) => {
-      img.addEventListener("load", resolve, { once: true });
-      img.addEventListener("error", resolve, { once: true });
-    });
-  }));
-}
-
-// Attende font, immagini e un paio di frame di paint, così la griglia è
-// già completamente disegnata dietro lo splash prima del fade-out.
-async function attendiRisorse(container) {
-  if (document.fonts && document.fonts.ready) {
-    try { await document.fonts.ready; } catch (_) {}
-  }
-  await attendiImmagini(container);
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-}
-
-// Ritorna una Promise risolta quando lo splash è stato rimosso dal DOM
-function nascondiSplash() {
-  if (!elSplash) return Promise.resolve();
-  return new Promise((resolve) => {
-    elSplash.classList.add("nascosto");
-    setTimeout(() => {
-      elSplash.remove();
-      resolve();
-    }, DURATA_FADE_SPLASH);
-  });
-}
-
-// =====================================================
-// REDIRECT CON MODALE CENTRATO
-// =====================================================
-function avviaRedirectConCountdown(eventoPrioritario, eventoSecondario) {
-  if (!eventoPrioritario || !eventoPrioritario.destinazione) return;
-  const dest = eventoPrioritario.destinazione;
-  if (dest.tipo !== "sito" || !dest.url) return;
-  if (redirectEffettuato || modaleRedirectAperto) return;
-
-  modaleRedirectAperto = true;
-
-  const overlay = document.createElement("div");
-  overlay.id = "overlay-redirect";
-  overlay.style.cssText = `
-    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 9999; padding: 20px;
-  `;
-
-  const card = document.createElement("div");
-  card.style.cssText = `
-    background: #1a1a2e; color: #fff; border-radius: 14px;
-    padding: 28px 32px; max-width: 460px; width: 100%;
-    text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.5);
-    font-family: inherit;
-  `;
-
-  const nome = nomeEvento(eventoPrioritario);
-
-  card.innerHTML = `
-    <div style="font-size: 1.05rem; line-height: 1.5; margin-bottom: 18px;">
-      Tra <strong id="countdown-redirect" style="font-size: 1.6rem; color: #f4a261;">${DURATA_REDIRECT}</strong>
-      secondi verrai reindirizzato alla diretta di<br>
-      <strong style="font-size: 1.15rem;">${nome}</strong>
-    </div>
-    <button id="annulla-redirect" style="
-      background: #e63946; color: #fff; border: none;
-      padding: 12px 28px; border-radius: 8px; cursor: pointer;
-      font-size: 1rem; font-weight: 600; width: 100%;
-    ">Annulla</button>
-  `;
-
-  overlay.appendChild(card);
-  document.body.appendChild(overlay);
-
-  let secondi = DURATA_REDIRECT;
-  const countEl = document.getElementById("countdown-redirect");
-
-  const interval = setInterval(() => {
-    secondi--;
-    if (countEl) countEl.textContent = secondi;
-    if (secondi <= 0) {
-      clearInterval(interval);
-      redirectEffettuato = true;
-      modaleRedirectAperto = false;
-      window.location.href = dest.url;
-    }
-  }, 1000);
-
-  document.getElementById("annulla-redirect").addEventListener("click", () => {
-    clearInterval(interval);
-    redirectEffettuato = true;
-    modaleRedirectAperto = false;
-    overlay.remove();
-
-    if (eventoSecondario && eventoSecondario.destinazione?.url) {
-      mostraPulsanteSecondario(eventoSecondario);
-    }
-  });
-}
-
-function mostraPulsanteSecondario(evento) {
-  const nome = nomeEvento(evento);
-  const box = document.createElement("div");
-  box.id = "box-secondario";
-  box.style.cssText = `
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    background: #2d6a4f; color: #fff; padding: 14px 20px;
-    border-radius: 10px; z-index: 9998; display: flex;
-    gap: 14px; align-items: center; font-size: 0.95rem;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.35); max-width: 92%;
-    flex-wrap: wrap; justify-content: center;
-  `;
-  box.innerHTML = `
-    <span>C'è anche <strong>${nome}</strong> in corso.</span>
-    <a href="${evento.destinazione.url}" style="
-      background: #fff; color: #2d6a4f; padding: 8px 18px;
-      border-radius: 6px; text-decoration: none; font-weight: 700;
-      white-space: nowrap;
-    ">Guarda ora</a>
-  `;
-  document.body.appendChild(box);
-}
-
-function forseAvviaRedirectAutomatico() {
-  if (!splashFinito) return;
-  if (redirectEffettuato || modaleRedirectAperto) return;
-
-  const adesso = Date.now() / 1000;
-  const eventiInCorso = [];
-
-  if (eventiMostrati.inter) {
-    const p = eventiMostrati.inter;
-    if (p.startTimestamp <= adesso && adesso < p.startTimestamp + DURATA_CALCIO) {
-      eventiInCorso.push({ tipo: "inter", evento: p });
-    }
-  }
-
-  if (eventiMostrati.f1) {
-    const s = eventiMostrati.f1;
-    const durata = s.durata || 2 * 60 * 60;
-    if (s.startTimestamp <= adesso && adesso < s.startTimestamp + durata) {
-      eventiInCorso.push({ tipo: "f1", evento: s });
-    }
-  }
-
-  if (eventiInCorso.length === 0) return;
-
-  avviaRedirectConCountdown(
-    eventiInCorso[0].evento,
-    eventiInCorso[1]?.evento || null
-  );
-}
-
-// =====================================================
-// INIT
-// =====================================================
-async function init() {
-  const inizio = Date.now();
-
-  try {
-    const [calcio, f1] = await Promise.all([
-      fetch("calendar.json?t=" + Date.now()).then(r => r.json()),
-      fetch("calendar_f1.json?t=" + Date.now()).then(r => r.json()),
-    ]);
-
-    const adessoSecondi = Date.now() / 1000;
-
-    // --- INTER ---
-    let daMostrareInter = calcio.find(p => {
-      return p.startTimestamp <= adessoSecondi &&
-             adessoSecondi < p.startTimestamp + DURATA_CALCIO;
-    });
-    if (!daMostrareInter) {
-      daMostrareInter = calcio.find(p => p.startTimestamp > adessoSecondi);
-    }
-
-    // --- F1 (con heuristic di tolleranza) ---
-    let daMostrareF1 = f1.find(s => sessioneF1InCorso(s, adessoSecondi));
-    if (!daMostrareF1) {
-      daMostrareF1 = f1.find(s => s.startTimestamp > adessoSecondi);
-    }
-
-    eventiMostrati.inter = daMostrareInter || null;
-    eventiMostrati.f1 = daMostrareF1 || null;
-
-    // --- F1: ultima sessione conclusa CON risultati Ferrari ---
-    let ultimiRisultatiF1 = null;
-    if (daMostrareF1) {
-      for (let i = f1.length - 1; i >= 0; i--) {
-        const s = f1[i];
-        const durata = s.durata || 2 * 60 * 60;
-        const conclusa = s.startTimestamp + durata < adessoSecondi;
-        const haRisultati = s.risultatiFerrari && s.risultatiFerrari.length > 0;
-        const stessoRound = s.round === daMostrareF1.round;
-
-        if (conclusa && haRisultati && stessoRound) {
-          ultimiRisultatiF1 = s;
-          break;
-        }
-      }
-    }
-
-    // --- Rendering card Inter ---
-    if (daMostrareInter) {
-      elCardInter.innerHTML = renderCardInter(daMostrareInter);
-    } else {
-      elCardInter.innerHTML = `<p class="nota info">Nessuna partita in programma</p>`;
-    }
-
-    // --- Rendering card F1 ---
-    if (daMostrareF1) {
-      elCardF1.innerHTML = renderCardF1(daMostrareF1, ultimiRisultatiF1);
-    } else {
-      elCardF1.innerHTML = `<p class="nota info">Nessuna sessione in programma</p>`;
-    }
-
-    elGriglia.hidden = false;
-
-    // Riempie subito i countdown dietro lo splash
-    avviaTuttiCountdown();
-
-    // Aspetta font, loghi e paint: la griglia è pronta PRIMA del fade.
-    await attendiRisorse(elGriglia);
-
-    // Attesa minima dello splash
-    const trascorso = Date.now() - inizio;
-    const attesa = Math.max(0, DURATA_MIN_SPLASH - trascorso);
-    if (attesa > 0) {
-      await new Promise(r => setTimeout(r, attesa));
-    }
-
-    // Fade-out e rimozione dello splash
-    await nascondiSplash();
-
-    // Da qui in poi è consentito il redirect automatico
-    splashFinito = true;
-    forseAvviaRedirectAutomatico();
-
-  } catch (err) {
-    console.error(err);
-    await nascondiSplash();
-    elErrore.hidden = false;
-    elErrDettaglio.textContent = err.message;
+  .splash-bar-fill {
+    width: 100%;
   }
 }
 
-// =====================================================
-// RENDER CARD INTER
-// =====================================================
-function renderCardInter(p) {
-  const d = p.destinazione || {};
-  let notaHtml = "";
-  if (d.tipo === "esterno") {
-    notaHtml = `<div class="nota">⚠️ ${d.messaggio || "Non disponibile sul nostro sito"}</div>`;
-  } else if (d.tipo === "tv") {
-    notaHtml = `<div class="nota tv">📡 ${d.messaggio || "In chiaro in TV"}</div>`;
-  } else if (d.tipo === "sconosciuto") {
-    notaHtml = `<div class="nota info">ℹ️ ${d.messaggio || "Non disponibile sul nostro sito"}</div>`;
-  }
-
-  const url = d.tipo === "sito" ? (d.url || "") : "";
-
-  return `
-    <div class="competizione">${p.competizione}</div>
-    <div class="squadre">
-      <div class="squadra">
-        <img class="logo" src="${p.home_logo}" alt="${p.home_team}">
-        <span class="nome">${p.home_team}</span>
-      </div>
-      <span class="vs">VS</span>
-      <div class="squadra">
-        <img class="logo" src="${p.away_logo}" alt="${p.away_team}">
-        <span class="nome">${p.away_team}</span>
-      </div>
-    </div>
-    <div class="data-ora">${formattaDataOra(p.startTimestamp)}</div>
-    <div class="countdown-box">
-      <div class="label">Inizio tra:</div>
-      <div class="countdown"
-           data-ts="${p.startTimestamp}"
-           data-durata="${DURATA_CALCIO}"
-           data-url="${url}"></div>
-    </div>
-    ${notaHtml}
-  `;
+/* =====================================================
+   GRIGLIA EVENTI
+   ===================================================== */
+.griglia-eventi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;   /* card della stessa altezza */
 }
 
-// =====================================================
-// RENDER CARD F1
-// =====================================================
-function renderCardF1(s, ultimiRisultati) {
-  let risultatiHtml = "";
-
-  if (s.risultatiFerrari && s.risultatiFerrari.length > 0) {
-    risultatiHtml = `
-      <div class="f1-risultati">
-        <div class="f1-risultati-titolo">Risultato ${s.sessione}</div>
-        ${s.risultatiFerrari.map(f => `
-          <div class="ferrari-row">
-            <span>${f.pilota}</span>
-            <span class="pos">P${f.posizione}</span>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  } else if (ultimiRisultati) {
-    risultatiHtml = `
-      <div class="f1-risultati">
-        <div class="f1-risultati-titolo">Ultimi risultati</div>
-        <div class="f1-risultati-sessione">
-          <span class="f1-risultati-dot"></span>
-          ${ultimiRisultati.sessione} · ${ultimiRisultati.gp}
-        </div>
-        ${ultimiRisultati.risultatiFerrari.map(f => `
-          <div class="ferrari-row">
-            <span>${f.pilota}</span>
-            <span class="pos">P${f.posizione}</span>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  }
-
-  const d = s.destinazione || {};
-  const url = d.url || "";
-  const durata = s.durata || 2 * 60 * 60;
-  const conclusa = (s.risultatiFerrari && s.risultatiFerrari.length > 0) ? "true" : "false";
-
-  return `
-    <div class="f1-sessione">${s.sessione}</div>
-    <div class="f1-header">
-      <div class="f1-gp">${s.gp}</div>
-      <div class="f1-luogo">${s.circuito}${s.localita ? ", " + s.localita : ""}</div>
-    </div>
-    <div class="data-ora">${formattaDataOra(s.startTimestamp)}</div>
-    <div class="countdown-box">
-      <div class="label">Inizio ${s.sessione} tra:</div>
-      <div class="countdown"
-           data-ts="${s.startTimestamp}"
-           data-durata="${durata}"
-           data-url="${url}"
-           data-conclusa="${conclusa}"></div>
-    </div>
-    ${risultatiHtml}
-  `;
+.sezione {
+  min-width: 0;
+  display: flex;
 }
 
-// =====================================================
-// COUNTDOWN (solo UI)
-// =====================================================
-function avviaTuttiCountdown() {
-  function tick() {
-    if (splashFinito) forseAvviaRedirectAutomatico();
-
-    const adesso = Date.now();
-    const elementi = Array.from(document.querySelectorAll("[data-ts]"));
-
-    elementi.forEach(el => {
-      const ts = parseInt(el.dataset.ts, 10) * 1000;
-      const durata = parseInt(el.dataset.durata, 10) * 1000;
-      const url = el.dataset.url || "";
-      const diff = ts - adesso;
-      const statoPrecedente = statoElementi.get(el) || "";
-
-      const isF1 = el.dataset.conclusa !== undefined;
-      const conclusa = el.dataset.conclusa === "true";
-
-      if (diff > 0) {
-        el.textContent = formattaCountdown(ts);
-        statoElementi.set(el, "attesa");
-      } else if (adesso < ts + durata) {
-        if (url) {
-          if (statoPrecedente !== "bottone") {
-            el.innerHTML = `<button class="btn-guarda">Guarda ora</button>`;
-            el.querySelector(".btn-guarda").addEventListener("click", () => {
-              window.location.href = url;
-            });
-            statoElementi.set(el, "bottone");
-          }
-        } else {
-          if (statoPrecedente !== "in-corso") {
-            el.textContent = "in corso";
-            statoElementi.set(el, "in-corso");
-          }
-        }
-      } else if (isF1 && !conclusa && adesso < ts + durata + TOLLERANZA_F1 * 1000) {
-        if (statoPrecedente !== "in-corso") {
-          el.textContent = "in corso";
-          statoElementi.set(el, "in-corso");
-        }
-      } else {
-        if (statoPrecedente !== "terminato") {
-          el.textContent = "terminato";
-          statoElementi.set(el, "terminato");
-        }
-      }
-    });
-  }
-
-  tick();
-  setInterval(tick, 1000);
+/* =====================================================
+   CARD
+   ===================================================== */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 24px 20px;
+  text-align: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: var(--ombra-card);
+  transition: box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
 }
 
-// =====================================================
-// VIA!
-// =====================================================
-init();
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--oro);
+  z-index: 1;
+}
+
+#sezione-f1 .card::before {
+  background: var(--rosso);
+}
+
+/* --- Fascia badge (testata) --- */
+.card .competizione,
+.card .f1-sessione {
+  display: block;
+  width: calc(100% + 40px);
+  margin: -24px -20px 20px;
+  padding: 16px 20px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.card .competizione {
+  background: var(--oro-chiaro);
+  color: var(--oro-scuro);
+}
+
+.card .f1-sessione {
+  background: var(--rosso-chiaro);
+  color: var(--rosso);
+}
+
+/* --- Riga 2: contenuto centrale --- */
+.card .squadre,
+.card .f1-header {
+  min-height: 130px;
+  margin-bottom: 18px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.card .squadre {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.card .squadra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.card .logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.card .nome {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card .vs {
+  font-size: 0.75rem;
+  color: var(--testo-tenue);
+  letter-spacing: 0.15em;
+}
+
+.card .f1-gp {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.card .f1-luogo {
+  font-size: 0.85rem;
+  color: var(--testo-tenue);
+}
+
+/* --- Riga 3: data --- */
+.card .data-ora {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: inherit;
+  margin-bottom: 16px;
+}
+
+/* =====================================================
+   COUNTDOWN BOX
+   ===================================================== */
+.countdown-box {
+  background: #FDF8ED;
+  border: 1px solid #E8D5A8;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+  text-align: center;
+  width: 100%;
+}
+
+.countdown-box .label {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--testo-tenue);
+  margin-bottom: 8px;
+}
+
+.countdown-box .countdown {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--oro-scuro);
+}
+
+#sezione-f1 .countdown-box .countdown {
+  color: var(--rosso);
+}
+
+.countdown-box.avviso {
+  background: #FFF4D6;
+  border-color: #E8B84B;
+}
+
+/* =====================================================
+   NOTE (Mediaset, Prime Video, sconosciuto)
+   Banner ben visibile, sopra il countdown
+   ===================================================== */
+.card .nota {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  background: #FFF4D6;
+  border: 2px solid #E8B84B;
+  color: #7A5600;
+  box-shadow: 0 4px 14px rgba(232, 184, 75, 0.28);
+}
+
+.card .nota .nota-icona {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: notaPulse 1.8s ease-in-out infinite;
+}
+
+.card .nota.tv {
+  background: #E6F6EC;
+  border-color: #2E9E5B;
+  color: #145C32;
+  box-shadow: 0 4px 14px rgba(46, 158, 91, 0.25);
+}
+
+.card .nota.esterno {
+  background: #FDE8E8;
+  border-color: #C8392B;
+  color: #8B1E14;
+  box-shadow: 0 4px 14px rgba(200, 57, 43, 0.25);
+}
+
+.card .nota.info {
+  background: #E8EFFA;
+  border-color: #4A7BC8;
+  color: #1E407E;
+  box-shadow: 0 4px 14px rgba(74, 123, 200, 0.25);
+}
+
+@keyframes notaPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .nota .nota-icona { animation: none; }
+}
+
+/* Se la card contiene solo la nota (es. nessuna sessione), centrala */
+.card > .nota.info:only-child {
+  margin: auto 0;
+}
+
+/* =====================================================
+   RISULTATI F1 (sub-card compatta)
+   ===================================================== */
+.card .f1-risultati {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: #FDF8ED;
+  border: 1px solid #E8D5A8;
+  border-radius: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.card .f1-risultati-titolo {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--testo-tenue);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.card .f1-risultati-sessione {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--rosso);
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #EFE0C0;
+}
+
+.card .f1-risultati-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rosso);
+  flex-shrink: 0;
+}
+
+.card .ferrari-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  padding: 5px 0;
+}
+
+.card .ferrari-row .pos {
+  font-weight: 700;
+  color: var(--rosso);
+}
+
+/* =====================================================
+   STATI
+   ===================================================== */
+.stato, .errore {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--testo-tenue);
+}
+
+.errore p:first-child {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  color: var(--testo);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #EDE3D0;
+  border-top-color: var(--oro);
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* =====================================================
+   BOTTONE "GUARDA ORA"
+   ===================================================== */
+.btn-guarda {
+  display: inline-block;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--oro) 0%, var(--oro-scuro) 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+
+.btn-guarda:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(212, 160, 23, 0.4);
+}
+
+.btn-guarda.f1 {
+  background: linear-gradient(135deg, #D94032 0%, var(--rosso) 100%);
+}
+
+.btn-guarda.f1:hover {
+  box-shadow: 0 6px 20px rgba(200, 57, 43, 0.4);
+}
+
+/* =====================================================
+   RESPONSIVE — TABLET
+   ===================================================== */
+@media (min-width: 720px) {
+  .splash-logo {
+    max-width: min(680px, 72vw);
+    max-height: 58vh;
+    border-radius: 24px;
+  }
+  .splash-bar {
+    width: min(360px, 48vw);
+    height: 8px;
+  }
+  .splash-testo {
+    font-size: 1.05rem;
+  }
+
+  .card {
+    padding: 32px 26px;
+  }
+
+  .card .competizione,
+  .card .f1-sessione {
+    width: calc(100% + 52px);
+    margin: -32px -26px 24px;
+    padding: 20px 26px 16px;
+    font-size: 0.9rem;
+  }
+
+  .card .logo { width: 68px; height: 68px; }
+  .card .nome { font-size: 1.1rem; }
+  .card .vs { font-size: 0.85rem; }
+  .card .f1-gp { font-size: 1.6rem; }
+  .card .f1-luogo { font-size: 1rem; }
+  .card .data-ora { font-size: 1.15rem; }
+  .countdown-box .countdown { font-size: 2rem; }
+  .countdown-box .label { font-size: 0.95rem; }
+  .card .squadre,
+  .card .f1-header { min-height: 165px; }
+  .griglia-eventi { gap: 28px; }
+}
+
+/* =====================================================
+   RESPONSIVE — DESKTOP
+   ===================================================== */
+@media (min-width: 1100px) {
+  .splash-logo {
+    max-width: min(820px, 56vw);
+    max-height: 62vh;
+    border-radius: 26px;
+  }
+  .splash-bar {
+    width: min(420px, 36vw);
+    height: 8px;
+  }
+  .splash-testo {
+    font-size: 1.15rem;
+  }
+
+  #app { max-width: 1200px; }
+
+  .card {
+    padding: 40px 36px;
+    border-radius: 24px;
+  }
+
+  .card .competizione,
+  .card .f1-sessione {
+    width: calc(100% + 72px);
+    margin: -40px -36px 28px;
+    padding: 24px 36px 20px;
+    font-size: 1rem;
+  }
+
+  .card .logo { width: 88px; height: 88px; }
+  .card .nome { font-size: 1.3rem; }
+  .card .vs { font-size: 1rem; }
+  .card .f1-gp { font-size: 2rem; }
+  .card .f1-luogo { font-size: 1.1rem; }
+  .card .data-ora { font-size: 1.3rem; }
+  .countdown-box .countdown { font-size: 2.5rem; }
+  .countdown-box .label { font-size: 1rem; }
+  .card .squadre,
+  .card .f1-header { min-height: 200px; }
+  .griglia-eventi { gap: 36px; }
+}
+
+/* =====================================================
+   RESPONSIVE — SCHERMI MOLTO LARGHI
+   ===================================================== */
+@media (min-width: 1600px) {
+  .splash-logo {
+    max-width: min(960px, 54vw);
+    max-height: 64vh;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE — MOBILE STRETTO
+   ===================================================== */
+@media (max-width: 380px) {
+  .card .logo { width: 48px; height: 48px; }
+  .countdown-box .countdown { font-size: 1.35rem; }
+}

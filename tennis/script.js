@@ -206,9 +206,11 @@ function renderCardTennis(m, label) {
   const d = m.destinazione || {};
   let notaHtml = "";
   if (d.tipo === "tv") {
-    notaHtml = `<div class="nota tv">📡 ${d.messaggio || "In chiaro in TV"}</div>`;
-  } else if (d.tipo === "esterno" || d.tipo === "sconosciuto") {
-    notaHtml = `<div class="nota info">ℹ️ ${d.messaggio || "Non disponibile sul nostro sito"}</div>`;
+    notaHtml = `<div class="nota tv"><span class="nota-icona" aria-hidden="true">📡</span><span>${d.messaggio || "In chiaro in TV"}</span></div>`;
+  } else if (d.tipo === "esterno") {
+    notaHtml = `<div class="nota esterno"><span class="nota-icona" aria-hidden="true">📺</span><span>${d.messaggio || "Non disponibile sul nostro sito"}</span></div>`;
+  } else if (d.tipo === "sconosciuto") {
+    notaHtml = `<div class="nota info"><span class="nota-icona" aria-hidden="true">ℹ️</span><span>${d.messaggio || "Non disponibile sul nostro sito"}</span></div>`;
   }
 
   const url = d.tipo === "sito" ? (d.url || "") : "";
@@ -227,11 +229,11 @@ function renderCardTennis(m, label) {
     </div>
     <div class="tennis-round">${m.round || ""}</div>
     <div class="data-ora">${dataHtml}</div>
+    ${notaHtml}
     <div class="countdown-box">
       <div class="label">Inizio tra:</div>
       <div class="countdown" ${tsAttr} data-url="${url}" data-live="${liveAttr}"></div>
     </div>
-    ${notaHtml}
   `;
 }
 

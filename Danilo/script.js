@@ -58,7 +58,7 @@ function formattaDataOra(tsSecondi) {
   });
 
   const dataCap = dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
-  return `${dataCap} ${oraStr}`;
+  return `${dataCap} ore ${oraStr}`;
 }
 
 function nomeEvento(evento) {
@@ -303,8 +303,7 @@ async function init() {
 
     elGriglia.hidden = false;
 
-    // Riempie subito i countdown dietro lo splash (il redirect è bloccato
-    // da splashFinito = false finché lo splash non viene rimosso).
+    // Riempie subito i countdown dietro lo splash
     avviaTuttiCountdown();
 
     // Aspetta font, loghi e paint: la griglia è pronta PRIMA del fade.

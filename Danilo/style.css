@@ -289,28 +289,62 @@ body {
 
 /* =====================================================
    NOTE (Mediaset, Prime Video, sconosciuto)
+   Banner ben visibile, sopra il countdown
    ===================================================== */
 .card .nota {
-  margin-top: 12px;
-  font-size: 0.8rem;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #FDF4DE;
-  border: 1px solid #E8D5A8;
-  color: #8B6914;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  background: #FFF4D6;
+  border: 2px solid #E8B84B;
+  color: #7A5600;
+  box-shadow: 0 4px 14px rgba(232, 184, 75, 0.28);
+}
+
+.card .nota .nota-icona {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: notaPulse 1.8s ease-in-out infinite;
 }
 
 .card .nota.tv {
   background: #E6F6EC;
-  border-color: #B8E0C5;
-  color: #1F7A44;
+  border-color: #2E9E5B;
+  color: #145C32;
+  box-shadow: 0 4px 14px rgba(46, 158, 91, 0.25);
+}
+
+.card .nota.esterno {
+  background: #FDE8E8;
+  border-color: #C8392B;
+  color: #8B1E14;
+  box-shadow: 0 4px 14px rgba(200, 57, 43, 0.25);
 }
 
 .card .nota.info {
   background: #E8EFFA;
-  border-color: #B8C8E8;
-  color: #2F5A9C;
+  border-color: #4A7BC8;
+  color: #1E407E;
+  box-shadow: 0 4px 14px rgba(74, 123, 200, 0.25);
+}
+
+@keyframes notaPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .nota .nota-icona { animation: none; }
 }
 
 /* Se la card contiene solo la nota (es. nessuna sessione), centrala */

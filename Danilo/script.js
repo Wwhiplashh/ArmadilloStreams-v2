@@ -23,7 +23,7 @@ const statoElementi = new WeakMap();
 let redirectEffettuato = false;
 let modaleRedirectAperto = false;
 let eventiMostrati = { inter: null, f1: null };
-let splashFinito = false; // impedisce al redirect di partire mentre lo splash è ancora visibile
+let splashFinito = false;
 
 // =====================================================
 // UTILS
@@ -79,7 +79,6 @@ function sessioneF1InCorso(s, adessoSecondi) {
   return false;
 }
 
-// Attende il caricamento di tutte le immagini dentro un contenitore
 function attendiImmagini(container) {
   if (!container) return Promise.resolve();
   const imgs = Array.from(container.querySelectorAll("img"));
@@ -92,8 +91,6 @@ function attendiImmagini(container) {
   }));
 }
 
-// Attende font, immagini e un paio di frame di paint, così la griglia è
-// già completamente disegnata dietro lo splash prima del fade-out.
 async function attendiRisorse(container) {
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch (_) {}
@@ -102,7 +99,6 @@ async function attendiRisorse(container) {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
-// Ritorna una Promise risolta quando lo splash è stato rimosso dal DOM
 function nascondiSplash() {
   if (!elSplash) return Promise.resolve();
   return new Promise((resolve) => {
@@ -303,23 +299,18 @@ async function init() {
 
     elGriglia.hidden = false;
 
-    // Riempie subito i countdown dietro lo splash
     avviaTuttiCountdown();
 
-    // Aspetta font, loghi e paint: la griglia è pronta PRIMA del fade.
     await attendiRisorse(elGriglia);
 
-    // Attesa minima dello splash
     const trascorso = Date.now() - inizio;
     const attesa = Math.max(0, DURATA_MIN_SPLASH - trascorso);
     if (attesa > 0) {
       await new Promise(r => setTimeout(r, attesa));
     }
 
-    // Fade-out e rimozione dello splash
     await nascondiSplash();
 
-    // Da qui in poi è consentito il redirect automatico
     splashFinito = true;
     forseAvviaRedirectAutomatico();
 
@@ -338,11 +329,11 @@ function renderCardInter(p) {
   const d = p.destinazione || {};
   let notaHtml = "";
   if (d.tipo === "esterno") {
-    notaHtml = `<div class="nota">⚠️ ${d.messaggio || "Non disponibile sul nostro sito"}</div>`;
+    notaHtml = `<div class="nota esterno"><span class="nota-icona" aria-hidden="true">📺</span><span>${d.messaggio || "Non disponibile sul nostro sito"}</span></div>`;
   } else if (d.tipo === "tv") {
-    notaHtml = `<div class="nota tv">📡 ${d.messaggio || "In chiaro in TV"}</div>`;
+    notaHtml = `<div class="nota tv"><span class="nota-icona" aria-hidden="true">📡</span><span>${d.messaggio || "In chiaro in TV"}</span></div>`;
   } else if (d.tipo === "sconosciuto") {
-    notaHtml = `<div class="nota info">ℹ️ ${d.messaggio || "Non disponibile sul nostro sito"}</div>`;
+    notaHtml = `<div class="nota info"><span class="nota-icona" aria-hidden="true">ℹ️</span><span>${d.messaggio || "Non disponibile sul nostro sito"}</span></div>`;
   }
 
   const url = d.tipo === "sito" ? (d.url || "") : "";
@@ -361,6 +352,7 @@ function renderCardInter(p) {
       </div>
     </div>
     <div class="data-ora">${formattaDataOra(p.startTimestamp)}</div>
+    ${notaHtml}
     <div class="countdown-box">
       <div class="label">Inizio tra:</div>
       <div class="countdown"
@@ -368,7 +360,6 @@ function renderCardInter(p) {
            data-durata="${DURATA_CALCIO}"
            data-url="${url}"></div>
     </div>
-    ${notaHtml}
   `;
 }
 

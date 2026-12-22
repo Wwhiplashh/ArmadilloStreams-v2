@@ -1,16 +1,18 @@
-{
-  "event_id": 999999,
-  "startTimestamp": 4102444800,
-  "startIso": "2100-01-01T00:00:00+00:00",
-  "home_team": "Inter",
-  "away_team": "Test TV",
-  "home_logo": "logos/team_2697.png",
-  "away_logo": "logos/team_2697.png",
-  "competizione": "Super Cup",
-  "destinazione": {
-    "tipo": "tv",
-    "servizio": "Mediaset",
-    "url": "",
-    "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+[
+  {
+    "event_id": 999999,
+    "startTimestamp": 4102444800,
+    "startIso": "2100-01-01T00:00:00+00:00",
+    "home_team": "Inter",
+    "away_team": "Lazio",
+    "home_logo": "logos/team_2697.png",
+    "away_logo": "logos/team_2697.png",
+    "competizione": "Super Cup",
+    "destinazione": {
+      "tipo": "tv",
+      "servizio": "Mediaset",
+      "url": "",
+      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+    }
   }
-}
+]

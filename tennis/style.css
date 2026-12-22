@@ -1,3 +1,6 @@
+/* =====================================================
+   RESET E VARIABILI
+   ===================================================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -27,6 +30,9 @@ body {
 
 #app { width: 100%; max-width: 900px; }
 
+/* =====================================================
+   SPLASH SCREEN
+   ===================================================== */
 .splash {
   position: fixed; inset: 0; z-index: 10000;
   background: radial-gradient(circle at 50% 35%, #FFF9EC 0%, var(--sfondo) 55%, #F3E7CE 100%);
@@ -52,9 +58,15 @@ body {
 @keyframes splashFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.015); } }
 @keyframes splashBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
 
+/* =====================================================
+   GRIGLIA EVENTI
+   ===================================================== */
 .griglia-eventi { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
 .sezione { min-width: 0; display: flex; }
 
+/* =====================================================
+   CARD
+   ===================================================== */
 .card {
   background: var(--card-bg); border: 1px solid var(--card-border);
   border-radius: 18px; padding: 24px 20px; text-align: center;
@@ -89,9 +101,65 @@ body {
 .countdown-box .countdown { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--oro-scuro); }
 #sezione-wta .countdown-box .countdown { color: var(--rosso); }
 
-.card .nota { margin-top: 12px; font-size: 0.8rem; padding: 8px 12px; border-radius: 10px; background: #FDF4DE; border: 1px solid #E8D5A8; color: #8B6914; width: 100%; }
-.card .nota.tv { background: #E6F6EC; border-color: #B8E0C5; color: #1F7A44; }
-.card .nota.info { background: #E8EFFA; border-color: #B8C8E8; color: #2F5A9C; }
+/* =====================================================
+   NOTE (Mediaset, Eurosport, sconosciuto)
+   Banner ben visibile, sopra il countdown
+   ===================================================== */
+.card .nota {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  background: #FFF4D6;
+  border: 2px solid #E8B84B;
+  color: #7A5600;
+  box-shadow: 0 4px 14px rgba(232, 184, 75, 0.28);
+}
+
+.card .nota .nota-icona {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: notaPulse 1.8s ease-in-out infinite;
+}
+
+.card .nota.tv {
+  background: #E6F6EC;
+  border-color: #2E9E5B;
+  color: #145C32;
+  box-shadow: 0 4px 14px rgba(46, 158, 91, 0.25);
+}
+
+.card .nota.esterno {
+  background: #FDE8E8;
+  border-color: #C8392B;
+  color: #8B1E14;
+  box-shadow: 0 4px 14px rgba(200, 57, 43, 0.25);
+}
+
+.card .nota.info {
+  background: #E8EFFA;
+  border-color: #4A7BC8;
+  color: #1E407E;
+  box-shadow: 0 4px 14px rgba(74, 123, 200, 0.25);
+}
+
+@keyframes notaPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .nota .nota-icona { animation: none; }
+}
 
 .card > .nota.info:only-child { margin: auto 0; }
 

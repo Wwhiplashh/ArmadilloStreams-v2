@@ -7,12 +7,12 @@
     "away_team": "Lazio",
     "home_logo": "logos/team_2697.png",
     "away_logo": "logos/team_2697.png",
-    "competizione": "Super Cup",
+    "competizione": "Serie A",
     "destinazione": {
-      "tipo": "tv",
-      "servizio": "Mediaset",
+      "tipo": "sito",
+      "servizio": "DAZN",
       "url": "",
-      "messaggio": "In chiaro su Mediaset: potrai guardarla in TV"
+      "messaggio": ""
     }
   }
 ]

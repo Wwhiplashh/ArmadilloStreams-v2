@@ -581,3 +581,14 @@ body {
   .card .logo { width: 48px; height: 48px; }
   .countdown-box .countdown { font-size: 1.35rem; }
 }
+
+/* =====================================================
+   RESPONSIVE — MOBILE (una colonna)
+   Sotto i 600px le due card si impilano: label, date e note
+   restano su una riga e le altezze restano coerenti.
+   ===================================================== */
+@media (max-width: 600px) {
+  .griglia-eventi {
+    grid-template-columns: 1fr;
+  }
+}

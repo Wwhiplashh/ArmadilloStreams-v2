@@ -7,6 +7,7 @@ const DURATA_REDIRECT = 5; // secondi di countdown prima del redirect
 const TOLLERANZA_F1 = 30 * 60; // secondi di tolleranza post-fine (se risultati assenti)
 const DURATA_MIN_SPLASH = 1800; // ms minimi di permanenza dello splash
 const DURATA_FADE_SPLASH = 600; // ms del fade-out (allineato alla transizione CSS)
+const MAX_ATTESA_RISORSE = 2500; // ms: tetto massimo di attesa per font/immagini/paint
 
 // =====================================================
 // ELEMENTI
@@ -88,24 +89,33 @@ function sessioneF1InCorso(s, adessoSecondi) {
   return false;
 }
 
+// Risolve quando tutte le immagini sono caricate oppure fallite.
 function attendiImmagini(container) {
   if (!container) return Promise.resolve();
   const imgs = Array.from(container.querySelectorAll("img"));
   return Promise.all(imgs.map((img) => {
-    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    if (img.complete) return Promise.resolve();
     return new Promise((resolve) => {
-      img.addEventListener("load", resolve, { once: true });
-      img.addEventListener("error", resolve, { once: true });
+      const done = () => resolve();
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+      setTimeout(done, 2000);
     });
   }));
 }
 
+// Attende font, immagini e paint, ma mai più di MAX_ATTESA_RISORSE ms.
 async function attendiRisorse(container) {
-  if (document.fonts && document.fonts.ready) {
-    try { await document.fonts.ready; } catch (_) {}
-  }
-  await attendiImmagini(container);
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const lavoro = (async () => {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+    await attendiImmagini(container);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  })();
+
+  const timeout = new Promise((r) => setTimeout(r, MAX_ATTESA_RISORSE));
+  await Promise.race([lavoro, timeout]);
 }
 
 function nascondiSplash() {

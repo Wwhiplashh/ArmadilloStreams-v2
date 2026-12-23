@@ -440,10 +440,8 @@ function renderCardF1Vuota() {
       <div class="f1-gp">Stagione conclusa</div>
       <div class="f1-luogo">Nessun evento in programma</div>
     </div>
-    <p class="nota info">
-      <span class="nota-icona" aria-hidden="true">🏁</span>
-      <span>Nessuna sessione in programma</span>
-    </p>
+    <div class="data-ora" aria-hidden="true">&nbsp;</div>
+    <p class="nota info">Nessuna sessione in programma</p>
   `;
 }
 

@@ -103,7 +103,7 @@ body {
 
 /* =====================================================
    NOTE (Mediaset, Eurosport, sconosciuto)
-   Banner ben visibile, sopra il countdown
+   Banner ben visibile, stessa altezza con o senza icona
    ===================================================== */
 .card .nota {
   margin: 0 0 16px;
@@ -113,6 +113,7 @@ body {
   font-weight: 700;
   line-height: 1.35;
   width: 100%;
+  min-height: 56px; /* 24px icona + 28px padding + 4px bordo */
   display: flex;
   align-items: center;
   justify-content: center;

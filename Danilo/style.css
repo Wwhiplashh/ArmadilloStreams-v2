@@ -269,6 +269,8 @@ body {
   letter-spacing: 0.05em;
   color: var(--testo-tenue);
   margin-bottom: 8px;
+  line-height: 1.2;
+  min-height: 1.2em;
 }
 
 .countdown-box .countdown {
@@ -276,6 +278,12 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--oro-scuro);
+  line-height: 1.15;
+  min-height: 1.15em;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #sezione-f1 .countdown-box .countdown {

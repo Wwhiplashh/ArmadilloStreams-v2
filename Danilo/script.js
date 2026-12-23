@@ -61,6 +61,15 @@ function formattaDataOra(tsSecondi) {
   return `${dataCap} ore ${oraStr}`;
 }
 
+function formattaCompetizione(nome) {
+  if (!nome) return "";
+  const low = nome.toLowerCase();
+  if (low === "super cup" || low === "supercoppa" || low === "supercoppa italiana") {
+    return "Supercoppa";
+  }
+  return nome;
+}
+
 function nomeEvento(evento) {
   if (evento.competizione) {
     return `${evento.home_team} – ${evento.away_team}`;
@@ -294,7 +303,7 @@ async function init() {
     if (daMostrareF1) {
       elCardF1.innerHTML = renderCardF1(daMostrareF1, ultimiRisultatiF1);
     } else {
-      elCardF1.innerHTML = `<p class="nota info">Nessuna sessione in programma</p>`;
+      elCardF1.innerHTML = renderCardF1Vuota();
     }
 
     elGriglia.hidden = false;
@@ -337,9 +346,10 @@ function renderCardInter(p) {
   }
 
   const url = d.tipo === "sito" ? (d.url || "") : "";
+  const competizione = formattaCompetizione(p.competizione);
 
   return `
-    <div class="competizione">${p.competizione}</div>
+    <div class="competizione">${competizione}</div>
     <div class="squadre">
       <div class="squadra">
         <img class="logo" src="${p.home_logo}" alt="${p.home_team}">
@@ -420,6 +430,20 @@ function renderCardF1(s, ultimiRisultati) {
            data-conclusa="${conclusa}"></div>
     </div>
     ${risultatiHtml}
+  `;
+}
+
+function renderCardF1Vuota() {
+  return `
+    <div class="f1-sessione">Formula 1</div>
+    <div class="f1-header">
+      <div class="f1-gp">Stagione conclusa</div>
+      <div class="f1-luogo">Nessun evento in programma</div>
+    </div>
+    <p class="nota info">
+      <span class="nota-icona" aria-hidden="true">🏁</span>
+      <span>Nessuna sessione in programma</span>
+    </p>
   `;
 }
 

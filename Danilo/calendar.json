@@ -7,12 +7,12 @@
     "away_team": "Lazio",
     "home_logo": "logos/team_2697.png",
     "away_logo": "logos/team_2697.png",
-    "competizione": "Serie A",
+    "competizione": "Supercoppa",
     "destinazione": {
-      "tipo": "sito",
-      "servizio": "DAZN",
+      "tipo": "tv",
+      "servizio": "mediaset",
       "url": "",
-      "messaggio": ""
+      "messaggio": "aigmhiaoemmgsotmsotmsmgnt"
     }
   }
 ]

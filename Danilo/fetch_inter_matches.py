@@ -33,9 +33,6 @@ URL_COMPETIZIONI = {
     "conference league": URL_CONFERENCE_LEAGUE,
 }
 
-# Mappa canale Sky → URL specifico.
-# Includiamo sia il nome "Calcio N" sia il nome numerico "Sky Sport NNN"
-# perché Sofascore/Crawlora può usare l'una o l'altra etichetta.
 MAPPA_CANALI_SKY = {
     "Sky Sport Uno": URL_SKY_UNO,
     "Sky Sport Calcio": URL_SKY_CALCIO,
@@ -48,15 +45,19 @@ MAPPA_CANALI_SKY = {
     "Sky Sport 253": URL_SKY_CALCIO_3,
     "Sky Sport Calcio 4": URL_SKY_CALCIO_4,
     "Sky Sport 254": URL_SKY_CALCIO_4,
-    # 255 non trasmesso dal sito: volutamente assente.
 }
 
-# Limite di paginazione per non gravare sul piano RapidAPI Basic (50 req/mese).
 MAX_PAGES = 1
 
-# --- Cartella dei loghi scaricati ---
 LOGOS_DIR = "logos"
 os.makedirs(LOGOS_DIR, exist_ok=True)
+
+
+def normalizza_competizione(competizione):
+    comp = competizione.lower()
+    if "super cup" in comp or "supercoppa" in comp:
+        return "Supercoppa"
+    return competizione
 
 
 def avvisa_url_mancanti():
@@ -80,7 +81,6 @@ def avvisa_url_mancanti():
 
 
 def canali_tv_crawlora(event_id):
-    """Restituisce la lista dei nomi dei canali TV italiani per l'evento."""
     if not CRAWLORA_API_KEY:
         print(f"⚠️ Crawlora: CRAWLORA_API_KEY mancante (event_id {event_id})")
         return []
@@ -116,9 +116,6 @@ def url_per_competizione(competizione):
 
 
 def url_sky_per_evento(event_id, competizione):
-    """Risolve il canale Sky specifico per l'evento via Crawlora.
-    Se fallisce o il canale non è in mappa, usa l'URL generico della competizione.
-    """
     canali = canali_tv_crawlora(event_id)
     for nome in canali:
         url = MAPPA_CANALI_SKY.get(nome)
@@ -141,7 +138,7 @@ def determina_destinazione(competizione, data_dt, event_id=None):
         }
 
     if "champions league" in comp:
-        if data_dt.weekday() == 2:  # mercoledì
+        if data_dt.weekday() == 2:
             return {
                 "tipo": "esterno",
                 "servizio": "Amazon Prime Video",
@@ -250,7 +247,9 @@ def fetch_inter_matches():
         data_dt_utc = datetime.fromtimestamp(timestamp, tz=timezone.utc)
         data_dt_locale = datetime.fromtimestamp(timestamp)
 
-        competition = tournament.get("name", "Competizione sconosciuta")
+        competition = normalizza_competizione(
+            tournament.get("name", "Competizione sconosciuta")
+        )
         event_id = event.get("id")
         destinazione = determina_destinazione(competition, data_dt_locale, event_id)
 

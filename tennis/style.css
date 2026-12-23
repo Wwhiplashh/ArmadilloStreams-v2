@@ -58,6 +58,16 @@ body {
 @keyframes splashFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.015); } }
 @keyframes splashBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
 
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-bar-fill {
+    animation: none;
+  }
+  .splash-bar-fill {
+    width: 100%;
+  }
+}
+
 /* =====================================================
    GRIGLIA EVENTI
    ===================================================== */
@@ -96,9 +106,30 @@ body {
 
 .card .data-ora { font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; }
 
+/* =====================================================
+   COUNTDOWN BOX
+   ===================================================== */
 .countdown-box { background: #FDF8ED; border: 1px solid #E8D5A8; border-radius: 14px; padding: 18px; margin-bottom: 18px; text-align: center; width: 100%; }
-.countdown-box .label { font-size: 0.8rem; color: var(--testo-tenue); margin-bottom: 8px; }
-.countdown-box .countdown { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--oro-scuro); }
+.countdown-box .label {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--testo-tenue);
+  margin-bottom: 8px;
+  line-height: 1.2;
+  min-height: 1.2em;
+}
+.countdown-box .countdown {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--oro-scuro);
+  line-height: 1.15;
+  min-height: 1.15em;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 #sezione-wta .countdown-box .countdown { color: var(--rosso); }
 
 /* =====================================================
@@ -191,4 +222,23 @@ body {
   .card .nome { font-size: 1.3rem; }
   .countdown-box .countdown { font-size: 2.5rem; }
   .griglia-eventi { gap: 36px; }
+}
+
+/* =====================================================
+   RESPONSIVE — MOBILE STRETTO
+   ===================================================== */
+@media (max-width: 380px) {
+  .card .logo { width: 48px; height: 48px; }
+  .countdown-box .countdown { font-size: 1.35rem; }
+}
+
+/* =====================================================
+   RESPONSIVE — MOBILE (una colonna)
+   Sotto i 600px le due card si impilano: label, date e note
+   restano su una riga e le altezze restano coerenti.
+   ===================================================== */
+@media (max-width: 600px) {
+  .griglia-eventi {
+    grid-template-columns: 1fr;
+  }
 }

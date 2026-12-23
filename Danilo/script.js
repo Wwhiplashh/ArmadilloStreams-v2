@@ -441,7 +441,10 @@ function renderCardF1Vuota() {
       <div class="f1-luogo">Nessun evento in programma</div>
     </div>
     <div class="data-ora" aria-hidden="true">&nbsp;</div>
-    <p class="nota info">Nessuna sessione in programma</p>
+    <div class="countdown-box">
+      <div class="label">Nessuna sessione in programma</div>
+      <div class="countdown">—</div>
+    </div>
   `;
 }
 

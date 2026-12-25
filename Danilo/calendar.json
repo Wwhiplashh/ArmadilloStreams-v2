@@ -1,32 +1,4 @@
-[
-  {
-    "event_id": 99000001,
-    "startTimestamp": 1798166923,
-    "startIso": "2026-12-25T02:48:43.000Z",
-    "home_team": "TEST",
-    "away_team": "Iniziata",
-    "competizione": "Test",
-    "destinazione": {
-      "tipo": "sito",
-      "servizio": "Test",
-      "url": "",
-      "messaggio": "test allo scoccare"
-    }
-  },
-  {
-    "event_id": 99000002,
-    "startTimestamp": 1798165033,
-    "startIso": "2026-12-25T02:17:13.000Z",
-    "home_team": "TEST",
-    "away_team": "InCorso",
-    "competizione": "Test",
-    "destinazione": {
-      "tipo": "sito",
-      "servizio": "Test",
-      "url": "",
-      "messaggio": "test iniziata 30 min fa"
-    }
-  },
+
   {
     "event_id": 16285142,
     "startTimestamp": 1798975800,

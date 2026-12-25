@@ -1,5 +1,5 @@
 {
   "targetUrl": "https://wwhiplashh.github.io/ArmadilloStreams-v2/Danilo/",
   "allowedIframePatterns": ["dembed.st", "premiumtv", "daddy"],
-  "allowedHosts": ["dlstreams.pk", "dlhd.pk"]
+  "allowedHosts": ["dlstreams.pk", "dlhd.pk", "dlhd.st"]
 }

@@ -1,5 +1,21 @@
 [
   {
+    "event_id": "test-started-now",
+    "home_team": "TEST",
+    "away_team": "Iniziata",
+    "competizione": "Test",
+    "startTimestamp": <now_epoch_seconds + 60>,
+    "destinazione": { "messaggio": "test allo scoccare" }
+  },
+  {
+    "event_id": "test-started-late",
+    "home_team": "TEST",
+    "away_team": "InCorso",
+    "competizione": "Test",
+    "startTimestamp": <now_epoch_seconds - 1800>,
+    "destinazione": { "messaggio": "test iniziata 30 min fa" }
+  },
+  {
     "event_id": 16285142,
     "startTimestamp": 1798975800,
     "startIso": "2027-01-03T11:30:00+00:00",

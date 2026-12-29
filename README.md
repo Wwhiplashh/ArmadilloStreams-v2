@@ -42,7 +42,7 @@ Windows 11 può attivare automaticamente Non disturbare durante la duplicazione 
 
 - `TARGET_URL` e `ALLOWED_HOSTS` in `main.js` (sito principale e domini di redirect).
 - `ALLOWED_IFRAME_PATTERNS` in `main.js`: iframe mostrati (`dembed.st`, `premiumtv`, `daddy`).
-- Log: `%APPDATA%\armadillo-streams\logs\main.log`.
+- Log: `%APPDATA%\armadillo-streams\logs\main.log`. A ogni avvio i log di main e notifier vengono ruotati: oltre al file corrente si conservano cinque archivi precedenti (`main.prev.log` … `main.prev.5.log` e `notifier.prev.log` … `notifier.prev.5.log`).
 - Dati app: `%APPDATA%\armadillo-streams\`.
 - Installazione: `%LOCALAPPDATA%\Programs\Armadillo Streams\` (per-utente, nessun UAC).
 

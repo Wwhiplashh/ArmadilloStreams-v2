@@ -18,7 +18,7 @@ La **1.0.7** include il codice Chromecast ma **C è disattivato per tutti gli ut
 | `F6` | Apre lo stream di prova — solo sviluppo con `ARMADILLO_DEV_SHORTCUTS=1` |
 | `F8` | Mostra la prossima notifica come test — solo sviluppo con `ARMADILLO_DEV_SHORTCUTS=1` |
 | `F9` | Mostra la versione |
-| `F10` | Copia i log negli appunti e mostra la conferma «Log copiati negli appunti» |
+| `F10` | Copia i log negli appunti e mostra un conto alla rovescia di 5 secondi; alla scadenza chiude l'app |
 | `Esc` / `Alt+F4` | Chiede conferma prima di uscire |
 
 `C`, `F6` e `F8` sono disattivati per impostazione predefinita e anche nella build pacchettizzata. Si abilitano solo avviando dal sorgente con `ARMADILLO_DEV_SHORTCUTS=1`. Nella 1.0.7 il cast resta disattivato per tutti; la riattivazione per tutti è prevista con la 1.0.8.

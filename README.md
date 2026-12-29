@@ -8,16 +8,6 @@ La release pubblica corrente è indicata da [GitHub Releases — latest](https:/
 
 La **1.0.7** include il codice Chromecast ma **C è disattivato per tutti gli utenti**: la riattivazione per tutti è prevista con la **1.0.8**, dopo la verifica sul dispositivo. In questa release C, F6 e F8 sono attivi solo in esecuzione non pacchettizzata con `ARMADILLO_DEV_SHORTCUTS=1`.
 
-### Canali di aggiornamento
-
-- una versione stabile segue solo le release stabili;
-- una pre-release installata, per esempio `1.0.7-experimental.18`, resta sul canale `experimental` e non passa automaticamente a una stabile più recente;
-- per tornare alla linea stabile bisogna installare manualmente l'installer stabile.
-
-L'updater usa il provider GitHub Releases (`Wwhiplashh/ArmadilloStreams-v2`). Controlla all'avvio e poi ogni ora. Dopo «Riavvia ora» l'app avvia subito l'installer e mostra uno splash in un processo separato finché non compare la nuova finestra; non c'è un'attesa fissa.
-
-Prima installazione: Windows/SmartScreen può mostrare un avviso perché l'installer non è firmato digitalmente (scegliere «Ulteriori informazioni» → «Esegui comunque»). La pubblicazione richiede `GH_TOKEN` con i permessi necessari: `publish.ps1` lo legge dall'ambiente oppure dal file cifrato con DPAPI per l'utente Windows corrente.
-
 ## Tasti nel kiosk
 
 | Tasto | Azione |

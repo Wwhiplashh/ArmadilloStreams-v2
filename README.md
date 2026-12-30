@@ -27,7 +27,7 @@ La **1.0.7** include il codice Chromecast ma **C è disattivato per tutti gli ut
 
 Windows 11 può attivare automaticamente Non disturbare durante la duplicazione dello schermo, la riproduzione di un gioco, l'uso di un'app a schermo intero e per la prima ora dopo un aggiornamento delle funzionalità. L'app e l'installer non modificano queste impostazioni di sistema. Per ricevere i promemoria, controllare in Impostazioni → Sistema → Notifiche che le regole automatiche indesiderate siano disattivate.
 
-Il notifier invia promemoria **solo per l'evento più vicino**; gli eventi successivi non generano notifiche finché non diventano il prossimo.
+Il notifier invia promemoria **solo per l'evento più vicino di ciascuna categoria** (calcio e F1): gli eventi successivi della stessa categoria non generano notifiche finché non diventano i prossimi, mentre calcio e F1 non si sopprimono a vicenda.
 
 ## Comandi
 
